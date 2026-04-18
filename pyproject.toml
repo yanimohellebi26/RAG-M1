@@ -1,0 +1,83 @@
+[project]
+name = "rag-m1"
+version = "0.1.0"
+description = "Système RAG Multi-Agents pour Cours M1 Informatique"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+
+dependencies = [
+    # --- LLM & Agent Framework ---
+    "github-copilot-sdk>=0.1.23",
+    "llama-index>=0.12.0",
+    "llama-index-llms-openai>=0.3.0",
+    "llama-index-embeddings-huggingface>=0.4.0",
+    "llama-index-vector-stores-qdrant>=0.4.0",
+    "llama-index-readers-file>=0.4.0",
+    "llama-index-postprocessor-flag-embedding-reranker>=0.3.0",
+
+    # --- Embeddings & Reranking ---
+    "sentence-transformers>=3.0.0",
+    "FlagEmbedding>=1.2.0",
+
+    # --- Vector Store ---
+    "qdrant-client>=1.12.0",
+
+    # --- Document Processing ---
+    "pymupdf>=1.25.0",
+    "unstructured[pdf]>=0.16.0",
+    "python-docx>=1.1.0",
+    "openpyxl>=3.1.0",
+    "pandas>=2.2.0",
+
+    # --- MCP ---
+    "mcp>=1.0.0",
+
+    # --- API & Web ---
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "websockets>=13.0",
+    "httpx>=0.28.0",
+
+    # --- Utils ---
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "python-dotenv>=1.0.0",
+    "rich>=13.9.0",
+    "typer>=0.15.0",
+    "structlog>=24.4.0",
+    "tenacity>=9.0.0",
+    "aiofiles>=24.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "pre-commit>=4.0.0",
+]
+
+[project.scripts]
+rag-m1 = "rag_m1.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "A", "SIM", "TCH"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true

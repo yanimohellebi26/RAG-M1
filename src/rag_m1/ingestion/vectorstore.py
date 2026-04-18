@@ -1,0 +1,172 @@
+"""Interface avec Qdrant pour le stockage et la recherche vectorielle."""
+
+from __future__ import annotations
+
+import uuid
+
+import structlog
+from qdrant_client import QdrantClient
+from qdrant_client.models import (
+    Distance,
+    FieldCondition,
+    Filter,
+    MatchValue,
+    PointStruct,
+    VectorParams,
+)
+
+from rag_m1.config import get_settings
+from rag_m1.ingestion.chunker import Chunk
+
+logger = structlog.get_logger(__name__)
+
+_client: QdrantClient | None = None
+
+
+def get_qdrant_client() -> QdrantClient:
+    """Retourne le client Qdrant (singleton)."""
+    global _client  # noqa: PLW0603
+    if _client is None:
+        settings = get_settings()
+        _client = QdrantClient(
+            host=settings.qdrant_host,
+            port=settings.qdrant_port,
+            api_key=settings.qdrant_api_key or None,
+        )
+        logger.info(
+            "qdrant_connected",
+            host=settings.qdrant_host,
+            port=settings.qdrant_port,
+        )
+    return _client
+
+
+def ensure_collection() -> None:
+    """Crée la collection Qdrant si elle n'existe pas."""
+    settings = get_settings()
+    client = get_qdrant_client()
+    collection_name = settings.qdrant_collection
+
+    collections = [c.name for c in client.get_collections().collections]
+    if collection_name not in collections:
+        client.create_collection(
+            collection_name=collection_name,
+            vectors_config=VectorParams(
+                size=settings.embedding_dimension,
+                distance=Distance.COSINE,
+            ),
+        )
+        logger.info("collection_created", name=collection_name)
+    else:
+        logger.info("collection_exists", name=collection_name)
+
+
+def upsert_chunks(chunks: list[Chunk], embeddings: list[list[float]]) -> int:
+    """Insère les chunks et leurs embeddings dans Qdrant."""
+    settings = get_settings()
+    client = get_qdrant_client()
+
+    points = [
+        PointStruct(
+            id=str(uuid.uuid4()),
+            vector=embedding,
+            payload={
+                "text": chunk.text,
+                **chunk.metadata,
+            },
+        )
+        for chunk, embedding in zip(chunks, embeddings)
+    ]
+
+    # Upsert par batches de 100
+    batch_size = 100
+    total = 0
+    for i in range(0, len(points), batch_size):
+        batch = points[i : i + batch_size]
+        client.upsert(
+            collection_name=settings.qdrant_collection,
+            points=batch,
+        )
+        total += len(batch)
+        logger.debug("upsert_batch", count=total, total=len(points))
+
+    logger.info("upsert_complete", total_points=total)
+    return total
+
+
+def search_similar(
+    query_embedding: list[float],
+    top_k: int = 20,
+    course_filter: str | None = None,
+    doc_type_filter: str | None = None,
+) -> list[dict]:
+    """Recherche les chunks les plus similaires à une requête.
+
+    Args:
+        query_embedding: Vecteur de la requête.
+        top_k: Nombre de résultats.
+        course_filter: Filtre optionnel par code de matière.
+        doc_type_filter: Filtre optionnel par type de document.
+
+    Returns:
+        Liste de dictionnaires avec text, score et metadata.
+    """
+    settings = get_settings()
+    client = get_qdrant_client()
+
+    # Construction du filtre
+    conditions = []
+    if course_filter:
+        conditions.append(
+            FieldCondition(key="course_code", match=MatchValue(value=course_filter))
+        )
+    if doc_type_filter:
+        conditions.append(
+            FieldCondition(key="doc_type", match=MatchValue(value=doc_type_filter))
+        )
+
+    query_filter = Filter(must=conditions) if conditions else None
+
+    results = client.search(
+        collection_name=settings.qdrant_collection,
+        query_vector=query_embedding,
+        query_filter=query_filter,
+        limit=top_k,
+    )
+
+    return [
+        {
+            "text": hit.payload.get("text", ""),
+            "score": hit.score,
+            "source": hit.payload.get("source", ""),
+            "course_code": hit.payload.get("course_code", ""),
+            "course_name": hit.payload.get("course_name", ""),
+            "doc_type": hit.payload.get("doc_type", ""),
+            "title": hit.payload.get("title", ""),
+        }
+        for hit in results
+    ]
+
+
+def get_collection_info() -> dict:
+    """Retourne les informations sur la collection."""
+    settings = get_settings()
+    client = get_qdrant_client()
+    try:
+        info = client.get_collection(settings.qdrant_collection)
+        return {
+            "name": settings.qdrant_collection,
+            "points_count": info.points_count,
+            "vectors_count": info.vectors_count,
+            "status": info.status.value,
+        }
+    except Exception:
+        return {"name": settings.qdrant_collection, "status": "not_found"}
+
+
+def delete_collection() -> None:
+    """Supprime la collection (pour réindexation complète)."""
+    settings = get_settings()
+    client = get_qdrant_client()
+    client.delete_collection(settings.qdrant_collection)
+    logger.info("collection_deleted", name=settings.qdrant_collection)

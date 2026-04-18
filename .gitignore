@@ -1,0 +1,39 @@
+# Env & secrets
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual env
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# Data & models (large)
+models/
+*.gguf
+*.bin
+*.safetensors
+qdrant_storage/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+logs/
+*.log

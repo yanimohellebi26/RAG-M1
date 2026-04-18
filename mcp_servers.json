@@ -1,0 +1,68 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "./Master1"
+      ],
+      "description": "Accès direct au système de fichiers des cours M1"
+    },
+    "brave-search": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-brave-search"
+      ],
+      "env": {
+        "BRAVE_API_KEY": "${MCP_BRAVE_API_KEY}"
+      },
+      "description": "Recherche web via Brave Search API"
+    },
+    "notion": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-notion"
+      ],
+      "env": {
+        "NOTION_API_KEY": "${MCP_NOTION_TOKEN}"
+      },
+      "description": "Gestion des notes et pages Notion"
+    },
+    "arxiv": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-arxiv"
+      ],
+      "description": "Recherche de papers sur arXiv"
+    },
+    "context7": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp"
+      ],
+      "description": "Documentation technique des librairies à jour"
+    },
+    "anki": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-anki"
+      ],
+      "env": {
+        "ANKI_CONNECT_URL": "${MCP_ANKI_CONNECT_URL}"
+      },
+      "description": "Création et gestion de flashcards Anki via AnkiConnect"
+    },
+    "sequential-thinking": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sequential-thinking"
+      ],
+      "description": "Raisonnement séquentiel structuré pour les problèmes complexes"
+    }
+  }
+}
