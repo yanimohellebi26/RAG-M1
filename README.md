@@ -1,5 +1,7 @@
 # 🎓 RAG-M1 — Système RAG Multi-Agents pour Cours M1 Informatique
 
+[![CI](https://github.com/yanimohellebi26/RAG-M1/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/RAG-M1/actions/workflows/ci.yml)
+
 Système intelligent de **Retrieval-Augmented Generation** multi-agents pour gérer, interroger et réviser les cours de Master 1 Informatique.
 
 ## 🏗️ Architecture
