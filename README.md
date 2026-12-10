@@ -211,8 +211,19 @@ RAG-M1/
 
 ## 🧪 Tests
 
+La suite unitaire (`tests/`) couvre la configuration, les métadonnées des matières et
+l'ingestion (classification des fichiers, découpage). Elle n'a besoin ni de Qdrant,
+ni du LLM, ni des modèles d'embedding : une installation légère suffit.
+
 ```bash
+# Installation légère (sans torch ni modèles BGE)
+pip install --no-deps -e .
+pip install -r requirements-test.txt
+
+# Lancer les tests
 pytest
+
+# Ou, avec l'environnement complet (pip install -e ".[dev]")
 pytest --cov=rag_m1
 pytest -v tests/test_courses.py
 ```

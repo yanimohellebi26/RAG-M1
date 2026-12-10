@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 
@@ -214,13 +215,26 @@ def get_all_courses() -> list[CourseInfo]:
     return list(COURSES.values())
 
 
+def _contains_term(term: str, text: str) -> bool:
+    """Vrai si `term` apparaît dans `text` comme mot entier (pas comme sous-chaîne).
+
+    Évite que des mots-clés courts (« R », « IP », code « IA ») correspondent
+    à n'importe quel mot qui les contient (« Écris », « initial »...).
+    """
+    return re.search(rf"(?<!\w){re.escape(term.lower())}(?!\w)", text) is not None
+
+
 def match_course_by_query(query: str) -> list[CourseInfo]:
     """Retourne les matières dont les mots-clés correspondent à la requête."""
     query_lower = query.lower()
     matches = []
     for course in COURSES.values():
-        score = sum(1 for kw in course.keywords if kw.lower() in query_lower)
-        if score > 0 or course.code.lower() in query_lower or course.name_fr.lower() in query_lower:
+        score = sum(1 for kw in course.keywords if _contains_term(kw, query_lower))
+        if (
+            score > 0
+            or _contains_term(course.code, query_lower)
+            or course.name_fr.lower() in query_lower
+        ):
             matches.append((score, course))
     matches.sort(key=lambda x: x[0], reverse=True)
     return [c for _, c in matches]

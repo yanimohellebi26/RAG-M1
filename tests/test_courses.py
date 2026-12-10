@@ -63,3 +63,21 @@ def test_match_course_by_query_by_code():
     """Vérifie la détection par code matière."""
     matches = match_course_by_query("Résume le cours de IA")
     assert any(c.code == "IA" for c in matches)
+
+
+def test_match_course_short_keyword_needs_whole_word():
+    """Le mot-clé « R » ne doit pas correspondre à chaque lettre r de la requête."""
+    matches = match_course_by_query("Écris un programme Prolog")
+    assert "AVD" not in {c.code for c in matches}
+
+
+def test_match_course_short_keyword_whole_word():
+    """« R » employé comme mot entier désigne bien l'analyse de données."""
+    matches = match_course_by_query("Comment faire une ACP en R ?")
+    assert matches[0].code == "AVD"
+
+
+def test_match_course_code_needs_whole_word():
+    """Le code « IA » ne doit pas correspondre à « spécial » ou « initial »."""
+    matches = match_course_by_query("Un cas spécial et initial")
+    assert "IA" not in {c.code for c in matches}

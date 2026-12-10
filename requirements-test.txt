@@ -1,0 +1,14 @@
+# Minimal dependencies for the unit test suite and linting.
+# The tests only touch config, course metadata and ingestion (loader/chunker),
+# so there is no need to pull torch, sentence-transformers or the BGE models.
+#
+#   pip install --no-deps -e .
+#   pip install -r requirements-test.txt
+#   pytest
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+pymupdf>=1.25.0
+structlog>=24.4.0
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
+ruff>=0.8.0
