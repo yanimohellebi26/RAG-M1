@@ -13,7 +13,9 @@
       "command": "npx",
       "args": [
         "-y",
-        "@modelcontextprotocol/server-brave-search"
+        "@brave/brave-search-mcp-server",
+        "--transport",
+        "stdio"
       ],
       "env": {
         "BRAVE_API_KEY": "${MCP_BRAVE_API_KEY}"
@@ -24,17 +26,17 @@
       "command": "npx",
       "args": [
         "-y",
-        "@modelcontextprotocol/server-notion"
+        "@notionhq/notion-mcp-server"
       ],
       "env": {
-        "NOTION_API_KEY": "${MCP_NOTION_TOKEN}"
+        "NOTION_TOKEN": "${MCP_NOTION_TOKEN}"
       },
       "description": "Gestion des notes et pages Notion"
     },
     "arxiv": {
       "command": "uvx",
       "args": [
-        "mcp-server-arxiv"
+        "arxiv-mcp-server"
       ],
       "description": "Recherche de papers sur arXiv"
     },
