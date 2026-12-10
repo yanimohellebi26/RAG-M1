@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <title>RAG-M1 — architecture multi-agents</title>
+
+  <rect x="0" y="0" width="1200" height="800" fill="#f8fafc"/>
+
+  <!-- Title -->
+  <text font-family="Helvetica, Arial, sans-serif" x="40" y="48" font-size="26" font-weight="700" fill="#0f172a">RAG-M1 — architecture multi-agents</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="40" y="74" font-size="15" fill="#475569">Routage par LLM, six agents spécialisés, retrieval Qdrant + re-ranking BGE</text>
+
+  <!-- User -->
+  <rect x="420" y="96" width="360" height="56" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="600" y="120" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">Étudiant</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="600" y="141" font-size="13" fill="#475569" text-anchor="middle">CLI rag-m1 (ask, chat) · API FastAPI</text>
+
+  <!-- Orchestrator -->
+  <rect x="40" y="186" width="1120" height="134" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="60" y="210" font-size="15" font-weight="700" fill="#3730a3">Orchestrateur</text>
+
+  <rect x="64" y="222" width="500" height="80" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="84" y="248" font-size="16" font-weight="700" fill="#0f172a">① Routage (LLM)</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="84" y="270" font-size="13" fill="#334155">JSON : agent principal, agents de support,</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="84" y="289" font-size="13" fill="#334155">besoin de contexte, filtres matière / type de document</text>
+
+  <rect x="636" y="222" width="500" height="80" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="656" y="248" font-size="16" font-weight="700" fill="#0f172a">④ Synthèse (LLM)</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="656" y="270" font-size="13" fill="#334155">fusionne les réponses si plusieurs agents ont répondu,</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="656" y="289" font-size="13" fill="#334155">joint les sources : matière, document, type, score</text>
+
+  <!-- User -> routing, synthesis -> user -->
+  <line x1="500" y1="152" x2="500" y2="211" stroke="#334155" stroke-width="1.6"/>
+  <polygon points="500,221 495,211 505,211" fill="#334155"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="490" y="176" font-size="13" fill="#334155" text-anchor="end">question</text>
+  <line x1="700" y1="222" x2="700" y2="163" stroke="#334155" stroke-width="1.6"/>
+  <polygon points="700,153 695,163 705,163" fill="#334155"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="710" y="176" font-size="13" fill="#334155">réponse + sources</text>
+
+  <!-- Agents -->
+  <text font-family="Helvetica, Arial, sans-serif" x="40" y="368" font-size="15" font-weight="700" fill="#9a3412">③ Agents spécialisés</text>
+
+  <rect x="40" y="380" width="170" height="80" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="125" y="412" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">rag</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="125" y="436" font-size="13" fill="#334155" text-anchor="middle">questions de cours</text>
+
+  <rect x="230" y="380" width="170" height="80" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="315" y="412" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">notes</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="315" y="436" font-size="13" fill="#334155" text-anchor="middle">fiches, résumés</text>
+
+  <rect x="420" y="380" width="170" height="80" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="505" y="412" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">exercises</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="505" y="436" font-size="13" fill="#334155" text-anchor="middle">exercices, correction</text>
+
+  <rect x="610" y="380" width="170" height="80" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="695" y="412" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">memory</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="695" y="436" font-size="13" fill="#334155" text-anchor="middle">flashcards, quiz</text>
+
+  <rect x="800" y="380" width="170" height="80" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="885" y="412" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">web</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="885" y="436" font-size="13" fill="#334155" text-anchor="middle">Angular / TypeScript</text>
+
+  <rect x="990" y="380" width="170" height="80" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="1075" y="412" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">research</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="1075" y="436" font-size="13" fill="#334155" text-anchor="middle">papers, documentation</text>
+
+  <!-- Routing -> agents, agents -> synthesis -->
+  <line x1="314" y1="302" x2="314" y2="369" stroke="#334155" stroke-width="1.6"/>
+  <polygon points="314,379 309,369 319,369" fill="#334155"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="324" y="344" font-size="13" fill="#334155">agent principal + agents de support</text>
+  <line x1="885" y1="380" x2="885" y2="313" stroke="#334155" stroke-width="1.6"/>
+  <polygon points="885,303 880,313 890,313" fill="#334155"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="895" y="344" font-size="13" fill="#334155">réponses</text>
+
+  <!-- Retrieval -->
+  <rect x="40" y="510" width="1120" height="112" rx="14" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="60" y="534" font-size="15" font-weight="700" fill="#115e59">② Retrieval — si l'agent est « rag » ou si needs_rag_context</text>
+
+  <rect x="65" y="546" width="320" height="60" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="225" y="571" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Embedding de la question</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="225" y="592" font-size="13" fill="#334155" text-anchor="middle">BAAI/bge-m3 (1024 dim.)</text>
+
+  <rect x="440" y="546" width="320" height="60" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="600" y="571" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Recherche vectorielle Qdrant</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="600" y="592" font-size="13" fill="#334155" text-anchor="middle">20 candidats, filtres matière / type</text>
+
+  <rect x="815" y="546" width="320" height="60" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="975" y="571" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Re-ranking cross-encoder</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="975" y="592" font-size="13" fill="#334155" text-anchor="middle">bge-reranker-v2-m3 → 5 extraits</text>
+
+  <line x1="385" y1="576" x2="430" y2="576" stroke="#0f766e" stroke-width="1.6"/>
+  <polygon points="440,576 430,571 430,581" fill="#0f766e"/>
+  <line x1="760" y1="576" x2="805" y2="576" stroke="#0f766e" stroke-width="1.6"/>
+  <polygon points="815,576 805,571 805,581" fill="#0f766e"/>
+
+  <!-- Routing -> retrieval (left margin), retrieval -> agents -->
+  <polyline points="64,262 22,262 22,566 29,566" fill="none" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <polygon points="39,566 29,561 29,571" fill="#0f766e"/>
+  <line x1="600" y1="510" x2="600" y2="471" stroke="#0f766e" stroke-width="1.6"/>
+  <polygon points="600,461 595,471 605,471" fill="#0f766e"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="612" y="492" font-size="13" fill="#115e59">extraits de cours (contexte des agents)</text>
+
+  <!-- Indexing -->
+  <rect x="40" y="660" width="1120" height="118" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="60" y="684" font-size="15" font-weight="700" fill="#334155">Indexation hors ligne — rag-m1 index</text>
+
+  <rect x="65" y="700" width="190" height="62" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="160" y="726" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Master1/</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="160" y="747" font-size="13" fill="#334155" text-anchor="middle">PDF, ZIP, TXT, CSV</text>
+
+  <rect x="285" y="700" width="190" height="62" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="380" y="726" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Chargement</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="380" y="747" font-size="13" fill="#334155" text-anchor="middle">matière + type (cm, td…)</text>
+
+  <rect x="505" y="700" width="190" height="62" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="600" y="726" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Découpage</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="600" y="747" font-size="13" fill="#334155" text-anchor="middle">512 car., recouvrement 64</text>
+
+  <rect x="725" y="700" width="190" height="62" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="820" y="726" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Embeddings</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="820" y="747" font-size="13" fill="#334155" text-anchor="middle">BAAI/bge-m3</text>
+
+  <!-- Qdrant cylinder -->
+  <path d="M945,708 L945,756 A95,10 0 0 0 1135,756 L1135,708" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <ellipse cx="1040" cy="708" rx="95" ry="10" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="1040" y="738" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Qdrant</text>
+  <text font-family="Helvetica, Arial, sans-serif" x="1040" y="757" font-size="13" fill="#334155" text-anchor="middle">collection m1_courses</text>
+
+  <line x1="255" y1="731" x2="275" y2="731" stroke="#475569" stroke-width="1.6"/>
+  <polygon points="285,731 275,726 275,736" fill="#475569"/>
+  <line x1="475" y1="731" x2="495" y2="731" stroke="#475569" stroke-width="1.6"/>
+  <polygon points="505,731 495,726 495,736" fill="#475569"/>
+  <line x1="695" y1="731" x2="715" y2="731" stroke="#475569" stroke-width="1.6"/>
+  <polygon points="725,731 715,726 715,736" fill="#475569"/>
+  <line x1="915" y1="731" x2="935" y2="731" stroke="#475569" stroke-width="1.6"/>
+  <polygon points="945,731 935,726 935,736" fill="#475569"/>
+
+  <!-- Qdrant -> vector search -->
+  <polyline points="1040,697 1040,642 600,642 600,616" fill="none" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <polygon points="600,606 595,616 605,616" fill="#0f766e"/>
+  <text font-family="Helvetica, Arial, sans-serif" x="612" y="637" font-size="13" fill="#115e59">index des extraits</text>
+</svg>

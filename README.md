@@ -7,6 +7,8 @@ cours de Master 1 Informatique. Un orchestrateur analyse chaque question, choisi
 plusieurs agents spécialisés (cours, fiches, exercices, flashcards, web, recherche), leur
 fournit les extraits de cours pertinents retrouvés dans Qdrant, puis synthétise leurs réponses.
 
+![Architecture de RAG-M1 : routage par LLM, six agents spécialisés, retrieval Qdrant avec re-ranking, indexation des cours](docs/architecture.png)
+
 ## 🔀 RAG-M1 et RAG-Master1
 
 Les deux dépôts portent sur le même corpus (cours de M1) mais explorent deux architectures :
@@ -180,6 +182,11 @@ rag-m1 courses
 # Status du système (collection Qdrant, serveurs MCP déclarés)
 rag-m1 status
 ```
+
+Sortie réelle de `rag-m1 courses` (matières, répertoires attendus dans `Master1/` et
+mots-clés utilisés pour détecter la matière d'une question) :
+
+![Sortie de la commande rag-m1 courses](docs/cli-courses.svg)
 
 ### API REST
 
