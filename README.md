@@ -321,4 +321,5 @@ pytest -v tests/test_courses.py
 
 ## 📄 Licence
 
-MIT
+[MIT](LICENSE). La licence couvre le code du dépôt, pas les supports de cours que vous
+placez dans `Master1/`.
