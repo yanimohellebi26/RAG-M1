@@ -11,6 +11,10 @@ __pycache__/
 dist/
 build/
 .eggs/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
 
 # Virtual env
 .venv/
@@ -29,6 +33,9 @@ models/
 *.bin
 *.safetensors
 qdrant_storage/
+
+# Course material (third-party, not redistributable)
+Master1/
 
 # OS
 Thumbs.db
