@@ -8,12 +8,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Python deps
-COPY pyproject.toml .
-RUN pip install --no-cache-dir -e ".[dev]" 2>/dev/null || pip install --no-cache-dir .
-
-# App code
+# Python package: hatchling needs README.md (declared in pyproject) and src/ to build.
+# Editable install so that PROJECT_ROOT resolves to /app (where .env, Master1/ and
+# mcp_servers.json live) and so that the ./src bind mount in docker-compose is used.
+COPY pyproject.toml README.md ./
 COPY src/ src/
+RUN pip install --no-cache-dir -e .
+
 COPY mcp_servers.json .
 
 # Port
