@@ -8,6 +8,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
+# CPU build of torch: the default Linux wheel pulls several GB of CUDA libraries.
+# Installed first, so that sentence-transformers finds its dependency already there.
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+
 # Python package: hatchling needs README.md (declared in pyproject) and src/ to build.
 # Editable install so that PROJECT_ROOT resolves to /app (where .env, Master1/ and
 # mcp_servers.json live) and so that the ./src bind mount in docker-compose is used.
