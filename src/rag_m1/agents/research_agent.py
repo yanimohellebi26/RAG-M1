@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 from rag_m1.agents.base import AgentResponse, BaseAgent
-from rag_m1.agents.llm_client import get_llm_client
 
 SYSTEM_PROMPT = """\
 Tu es un assistant de recherche académique et de veille technologique pour un étudiant
@@ -68,14 +67,7 @@ class ResearchAgent(BaseAgent):
 
 Recherche demandée : {query}"""
 
-        self.add_message("user", prompt)
-
-        llm = get_llm_client()
-        messages = self.get_history_for_llm()
-        response = await llm.chat(messages)
-        answer = response["choices"][0]["message"]["content"]
-
-        self.add_message("assistant", answer)
+        answer = await self.answer(query, prompt)
 
         return AgentResponse(
             content=answer,

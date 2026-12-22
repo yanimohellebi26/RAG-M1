@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 from rag_m1.agents.base import AgentResponse, BaseAgent
-from rag_m1.agents.llm_client import get_llm_client
 from rag_m1.retrieval.engine import format_context, retrieve
 
 SYSTEM_PROMPT = """\
@@ -53,15 +52,16 @@ class RAGAgent(BaseAgent):
         """Traite une question en faisant du RAG sur les cours."""
         context = context or {}
         course_filter = context.get("course_filter")
-        doc_type_filter = context.get("doc_type_filter")
 
-        # 1. Retrieval
-        results = retrieve(
-            query=query,
-            top_k=20,
-            course_filter=course_filter,
-            doc_type_filter=doc_type_filter,
-        )
+        # 1. Extraits : ceux de l'orchestrateur, ou une recherche si l'agent est utilisé seul
+        results = context.get("rag_results")
+        if results is None:
+            results = retrieve(
+                query=query,
+                top_k=20,
+                course_filter=course_filter,
+                doc_type_filter=context.get("doc_type_filter"),
+            )
 
         # 2. Formater le contexte
         rag_context = format_context(results)
@@ -77,17 +77,7 @@ Question de l'étudiant : {query}
 Réponds en te basant sur le contexte ci-dessus. Cite les sources pertinentes."""
 
         # 4. Générer la réponse via LLM
-        self.add_message("user", query)
-
-        llm = get_llm_client()
-        messages = self.get_history_for_llm()
-        # Remplace le dernier message par la version augmentée
-        messages[-1] = {"role": "user", "content": augmented_query}
-
-        response = await llm.chat(messages)
-        answer = response["choices"][0]["message"]["content"]
-
-        self.add_message("assistant", answer)
+        answer = await self.answer(query, augmented_query)
 
         return AgentResponse(
             content=answer,

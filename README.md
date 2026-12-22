@@ -67,8 +67,12 @@ flowchart TD
    `course_filter`, `doc_type_filter`). Si le JSON est invalide, la requête retombe sur l'agent `rag`.
 2. **Contexte** — si l'agent principal est `rag` ou si `needs_rag_context` est vrai, le moteur de
    retrieval encode la question (`bge-m3`), récupère 20 candidats dans Qdrant (filtrés par matière
-   et type de document si demandé) et garde les 5 meilleurs après re-ranking.
+   et type de document) et garde les 5 meilleurs après re-ranking. Un filtre choisi par
+   l'utilisateur prime sur celui du routeur ; si un filtre deviné par le routeur ne laisse aucun
+   extrait, la recherche est refaite sans lui.
 3. **Agents** — l'agent principal répond avec ce contexte ; les agents de support éventuels aussi.
+   Un agent imposé (`--agent`, champ `agent` de l'API) saute le routage mais reçoit les mêmes
+   extraits de cours.
 4. **Synthèse** — si plusieurs agents ont répondu, l'orchestrateur fusionne les réponses en une seule.
 5. **Sources** — les 5 premiers extraits (matière, document, type, score) sont joints à la réponse.
 
@@ -220,6 +224,11 @@ curl -X POST http://localhost:8000/query \
   -H "Content-Type: application/json" \
   -d '{"query": "Explique les index", "course_filter": "SGD"}'
 
+# Poursuivre une conversation : renvoyer le session_id reçu dans la réponse précédente
+curl -X POST http://localhost:8000/query \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Donne un exemple", "agent": "rag", "session_id": "<session_id reçu>"}'
+
 # Indexer
 curl -X POST http://localhost:8000/index
 
@@ -228,6 +237,9 @@ curl http://localhost:8000/status
 curl http://localhost:8000/courses
 curl http://localhost:8000/agents
 ```
+
+Chaque session a son propre historique, gardé en mémoire (200 sessions au plus, perdues au
+redémarrage). L'API n'a pas d'authentification : elle est faite pour un usage local.
 
 ## 🤖 Agents
 
@@ -307,6 +319,7 @@ RAG-M1/
 │   │   └── manager.py       # Chargement de mcp_servers.json
 │   └── api/
 │       ├── schemas.py       # Schémas Pydantic
+│       ├── sessions.py      # Un historique par session
 │       └── server.py        # Serveur FastAPI
 ├── tests/
 ├── mcp_servers.json         # Configuration MCP

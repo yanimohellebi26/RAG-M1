@@ -8,10 +8,10 @@ from pathlib import Path
 import typer
 from rich.console import Console
 from rich.markdown import Markdown
+from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
 
-from rag_m1.config import get_settings
 from rag_m1.logging import setup_logging
 
 app = typer.Typer(
@@ -55,17 +55,21 @@ def ask(
     setup_logging()
 
     async def _ask() -> None:
-        from rag_m1.agents.orchestrator import Orchestrator
+        from rag_m1.agents.llm_client import LLMError
+        from rag_m1.agents.orchestrator import InvalidRequestError, Orchestrator
 
         orchestrator = Orchestrator()
         context = {}
         if course:
             context["course_filter"] = course
 
-        if agent and agent in orchestrator.agents:
-            response = await orchestrator.agents[agent].process(query, context)
-        else:
-            response = await orchestrator.process(query, context)
+        try:
+            response = await orchestrator.process(query, context, agent=agent)
+        except (InvalidRequestError, LLMError) as e:
+            console.print(f"[red]{escape(str(e))}[/]")
+            raise typer.Exit(1) from e
+        finally:
+            await orchestrator.llm.close()
 
         # Affichage
         console.print()

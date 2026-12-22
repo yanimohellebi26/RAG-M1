@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from typing import Any
 
@@ -81,6 +82,10 @@ Tu reçois les réponses des agents et tu les synthétises en une réponse cohé
 - Reste pédagogique et encourageant
 - Si un agent n'a pas pu répondre, mentionne-le et propose des alternatives
 """
+
+
+class InvalidRequestError(ValueError):
+    """L'utilisateur a demandé un agent, une matière ou un type de document inconnu."""
 
 
 class Orchestrator(BaseAgent):
@@ -170,59 +175,95 @@ class Orchestrator(BaseAgent):
             "reasoning": str(raw.get("reasoning") or ""),
         }
 
+    @staticmethod
+    def _check(value: str | None, allowed: set[str], label: str) -> str | None:
+        """Retrouve la valeur connue, sans tenir compte de la casse (« sgd » → « SGD »)."""
+        if not value:
+            return None
+        for known in allowed:
+            if known.lower() == value.strip().lower():
+                return known
+        raise InvalidRequestError(
+            f"{label} inconnu(e) : {value}. Valeurs possibles : {', '.join(sorted(allowed))}"
+        )
+
+    @staticmethod
+    async def _retrieve(query: str, course: str | None, doc_type: str | None) -> list[dict]:
+        """Recherche dans un thread : l'embedding et le re-ranking bloqueraient l'API."""
+        return await asyncio.to_thread(
+            retrieve, query=query, top_k=20, course_filter=course, doc_type_filter=doc_type
+        )
+
     async def process(
         self,
         query: str,
         context: dict[str, Any] | None = None,
+        agent: str | None = None,
     ) -> AgentResponse:
-        """Traite une requête utilisateur en orchestrant les agents."""
+        """Traite une requête utilisateur en orchestrant les agents.
+
+        Args:
+            query: Question de l'utilisateur.
+            context: Filtres choisis par l'utilisateur (`course_filter`, `doc_type_filter`).
+            agent: Agent imposé par l'utilisateur ; le routage par LLM est alors sauté.
+
+        Raises:
+            InvalidRequestError: agent, matière ou type de document inconnu.
+        """
         context = context or {}
+        user_course = self._check(context.get("course_filter"), COURSE_CODES, "matière")
+        user_doc_type = self._check(context.get("doc_type_filter"), DOC_TYPES, "type de document")
+        agent = self._check(agent, set(self.agents), "agent")
 
         # 1. Routage
-        routing = await self.route(query)
+        if agent:
+            routing = {
+                "primary_agent": agent,
+                "supporting_agents": [],
+                "needs_rag_context": True,
+                "course_filter": None,
+                "doc_type_filter": None,
+                "reasoning": "Agent choisi par l'utilisateur",
+            }
+        else:
+            routing = await self.route(query)
         primary = routing["primary_agent"]
-        supporting = routing.get("supporting_agents", [])
-        needs_rag = routing.get("needs_rag_context", False)
-        course_filter = routing.get("course_filter") or context.get("course_filter")
-        doc_type_filter = routing.get("doc_type_filter") or context.get("doc_type_filter")
+        supporting = routing["supporting_agents"]
 
-        # 2. Récupérer le contexte RAG si nécessaire
+        # Ce que l'utilisateur demande prime sur ce que le routeur devine
+        course_filter = user_course or routing["course_filter"]
+        doc_type_filter = user_doc_type or routing["doc_type_filter"]
+
+        # 2. Récupérer le contexte RAG si nécessaire, une seule fois pour tous les agents
         rag_context = ""
         rag_sources: list[dict] = []
-        if needs_rag or primary == "rag":
-            results = retrieve(
-                query=query,
-                top_k=20,
-                course_filter=course_filter,
-                doc_type_filter=doc_type_filter,
-            )
-            rag_context = format_context(results)
-            rag_sources = results
+        if routing["needs_rag_context"] or primary == "rag" or user_course or user_doc_type:
+            rag_sources = await self._retrieve(query, course_filter, doc_type_filter)
+            guessed = (course_filter, doc_type_filter) != (user_course, user_doc_type)
+            if not rag_sources and guessed:
+                logger.info("retry_without_guessed_filters", query=query[:80])
+                course_filter, doc_type_filter = user_course, user_doc_type
+                rag_sources = await self._retrieve(query, course_filter, doc_type_filter)
+            rag_context = format_context(rag_sources)
 
         # 3. Appeler l'agent principal
         agent_context = {
+            **context,
             "rag_context": rag_context,
+            "rag_results": rag_sources,
             "course_filter": course_filter,
             "doc_type_filter": doc_type_filter,
-            **context,
         }
-
-        primary_agent = self.agents.get(primary)
-        if not primary_agent:
-            logger.error("unknown_agent", agent=primary)
-            primary_agent = self.agents["rag"]
-
-        primary_response = await primary_agent.process(query, agent_context)
+        primary_response = await self.agents[primary].process(query, agent_context)
 
         # 4. Appeler les agents de support si nécessaires
         supporting_responses: list[AgentResponse] = []
         for agent_name in supporting:
-            if agent_name in self.agents and agent_name != primary:
-                try:
-                    support_resp = await self.agents[agent_name].process(query, agent_context)
-                    supporting_responses.append(support_resp)
-                except Exception as e:
-                    logger.warning("supporting_agent_failed", agent=agent_name, error=str(e))
+            try:
+                support_resp = await self.agents[agent_name].process(query, agent_context)
+                supporting_responses.append(support_resp)
+            except Exception as e:
+                logger.warning("supporting_agent_failed", agent=agent_name, error=str(e))
 
         # 5. Synthétiser si plusieurs agents ont répondu
         if supporting_responses:
@@ -247,6 +288,7 @@ class Orchestrator(BaseAgent):
         # Metadata enrichie
         final_response.metadata.update({
             "routing": routing,
+            "filters": {"course": course_filter, "doc_type": doc_type_filter},
             "primary_agent": primary,
             "supporting_agents": [r.agent_name for r in supporting_responses],
         })
