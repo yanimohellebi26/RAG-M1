@@ -3,9 +3,11 @@
 from rag_m1.config import Settings, get_settings
 
 
-def test_settings_defaults():
-    """Vérifie les valeurs par défaut."""
-    settings = Settings()
+def test_settings_defaults(monkeypatch):
+    """Vérifie les valeurs par défaut, sans le .env local ni l'environnement (Docker)."""
+    for name in Settings.model_fields:
+        monkeypatch.delenv(name.upper(), raising=False)
+    settings = Settings(_env_file=None)
     assert settings.embedding_model == "BAAI/bge-m3"
     assert settings.embedding_dimension == 1024
     assert settings.qdrant_host == "localhost"

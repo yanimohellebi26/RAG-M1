@@ -62,14 +62,14 @@ if ($node) {
 }
 
 # 7. Vérifier Copilot CLI
-Write-Host "`n7️⃣  Vérification de Copilot CLI..." -ForegroundColor Yellow
+Write-Host "`n7️⃣  Vérification de Copilot CLI (facultative avec une clé Vertex AI ou OpenAI)..." -ForegroundColor Yellow
 $copilot = Get-Command copilot -ErrorAction SilentlyContinue
 if ($copilot) {
     $copilotVersion = & copilot --version
     Write-Host "   ✅ Copilot CLI $copilotVersion détecté" -ForegroundColor Green
     Write-Host "   Assurez-vous d'être connecté : copilot login" -ForegroundColor Gray
 } else {
-    Write-Host "   ⚠️  Copilot CLI non détecté. Installez-le via :" -ForegroundColor DarkYellow
+    Write-Host "   ⚠️  Copilot CLI non détecté. Mettez une clé Vertex AI ou OpenAI dans .env, ou installez-le via :" -ForegroundColor DarkYellow
     Write-Host "   https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli" -ForegroundColor DarkYellow
 }
 

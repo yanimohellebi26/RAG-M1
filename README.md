@@ -17,7 +17,7 @@ Les deux dépôts portent sur le même corpus (cours de M1) mais explorent deux 
 |---|---|---|
 | Architecture | un pipeline RAG unique | orchestrateur + 6 agents spécialisés |
 | Routage | — | le LLM choisit l'agent principal, les agents de support et les filtres (matière, type de document) |
-| LLM | OpenAI (gpt-4o-mini) ; Copilot SDK pour les outils visuels | GitHub Copilot SDK pour tous les appels (modèle configurable) |
+| LLM | Gemini via Vertex AI, ou OpenAI ; Copilot SDK pour les outils visuels | Gemini via Vertex AI, OpenAI (ou API compatible), ou GitHub Copilot CLI |
 | Base vectorielle | ChromaDB | Qdrant (Docker) |
 | Recherche | réécriture de requête, hybride BM25 + sémantique, re-ranking | embeddings `BAAI/bge-m3` locaux + cross-encoder `BAAI/bge-reranker-v2-m3` |
 | Interface | API Flask + frontend React | CLI (Typer + Rich) et API FastAPI, sans frontend |
@@ -110,14 +110,27 @@ produite, par exemple `(notes)`, `(exercises)` ou `(orchestrator)` après une sy
 
 ### Prérequis
 - Python 3.11+
-- GitHub Copilot CLI installé et connecté (`copilot login`) : tous les appels LLM passent par le
-  [GitHub Copilot SDK](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli)
+- Un fournisseur LLM (voir ci-dessous) : une clé Vertex AI ou OpenAI, ou la Copilot CLI connectée
 - Docker (pour Qdrant)
 - Vos propres supports de cours dans `Master1/` (non fournis : le dossier est ignoré par Git)
 
 L'installation complète inclut PyTorch (dépendance de `sentence-transformers`) et le premier
 lancement télécharge les modèles `BAAI/bge-m3` et `BAAI/bge-reranker-v2-m3` depuis
 Hugging Face : prévoir plusieurs Go d'espace disque.
+
+### Fournisseur LLM
+
+`LLM_PROVIDER` choisit le fournisseur dans `.env`. Laissé vide, il est déduit des clés présentes,
+dans l'ordre du tableau. `LLM_MODEL` remplace le modèle par défaut.
+
+| `LLM_PROVIDER` | Variables | Modèle par défaut | Température |
+|---|---|---|---|
+| `vertex` | `VERTEX_API_KEY`, `VERTEX_PROJECT` | `gemini-3.5-flash` | transmise |
+| `openai` | `OPENAI_API_KEY` ; `OPENAI_BASE_URL` pour une API compatible | `gpt-4o-mini` | transmise |
+| `copilot` | aucune : [Copilot CLI](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli) connectée par `copilot login` | celui du compte | non réglable |
+
+L'indexation et la recherche tournent en local et ne demandent aucune clé ; sans fournisseur,
+seules les réponses des agents échouent.
 
 ### Installation rapide
 
@@ -140,10 +153,8 @@ source .venv/bin/activate  # Linux/macOS
 # 2. Dépendances
 pip install -e ".[dev]"
 
-# 2bis. Copilot CLI (si pas déjà fait)
-copilot login
-
-# 3. Configuration (à faire avant docker compose : le fichier .env est monté dans le conteneur API)
+# 3. Configuration : ajouter la clé du fournisseur LLM (ou lancer `copilot login`).
+#    À faire avant docker compose : le fichier .env est monté dans le conteneur API
 cp .env.example .env
 
 # 4. Lancer Qdrant
@@ -246,8 +257,7 @@ correspond au mapping prévu dans `MCPManager.get_tools_for_agent()`.
 
 ## 🔧 Stack technique
 
-- **LLM** : GitHub Copilot SDK (via Copilot CLI) ; modèle réglable par `LLM_MODEL`
-  (défaut : `claude-sonnet-4-20250514`)
+- **LLM** : Gemini via Vertex AI, OpenAI ou API compatible, GitHub Copilot SDK (via Copilot CLI)
 - **Embeddings** : `BAAI/bge-m3` (1024 dimensions, multilingue) via `sentence-transformers`
 - **Re-ranking** : cross-encoder `BAAI/bge-reranker-v2-m3`
 - **Vector DB** : Qdrant (`qdrant-client`)
@@ -268,7 +278,7 @@ RAG-M1/
 │   ├── cli.py               # Interface CLI
 │   ├── agents/
 │   │   ├── base.py          # Classe agent abstraite
-│   │   ├── llm_client.py    # Client LLM (GitHub Copilot SDK)
+│   │   ├── llm_client.py    # Client LLM (Vertex AI, OpenAI, Copilot)
 │   │   ├── orchestrator.py  # Routage + synthèse
 │   │   ├── rag_agent.py     # Agent RAG
 │   │   ├── notes_agent.py   # Agent Notes
@@ -302,9 +312,11 @@ RAG-M1/
 
 ## 🧪 Tests
 
-La suite unitaire (`tests/`) couvre la configuration, les métadonnées des matières et
-l'ingestion (classification des fichiers, découpage). Elle n'a besoin ni de Qdrant,
-ni du LLM, ni des modèles d'embedding : une installation légère suffit.
+La suite (`tests/`) couvre la configuration, l'ingestion, la recherche dans Qdrant, le client LLM,
+le routage et l'API. Qdrant y tourne en mémoire, le LLM et les modèles BGE sont remplacés par des
+doublures : ni serveur, ni clé, ni torch, une installation légère suffit. La CI construit aussi
+l'image Docker, démarre la pile complète (Qdrant + API), interroge `GET /status` et relance les
+tests dans l'image.
 
 ```bash
 # Installation légère (sans torch ni modèles BGE)
@@ -317,6 +329,9 @@ pytest
 # Ou, avec l'environnement complet (pip install -e ".[dev]")
 pytest --cov=rag_m1
 pytest -v tests/test_courses.py
+
+# Routage de 5 questions par le vrai LLM configuré dans .env (exclu par défaut)
+pytest -m live -s
 ```
 
 ## 📄 Licence

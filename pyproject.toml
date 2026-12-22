@@ -8,6 +8,7 @@ license = {text = "MIT"}
 
 dependencies = [
     # --- LLM ---
+    "httpx>=0.28.0,<1",
     "github-copilot-sdk>=1.0,<2",
 
     # --- Embeddings & Reranking ---
@@ -59,6 +60,8 @@ select = ["E", "F", "I", "N", "W", "UP", "B", "A", "SIM", "TCH"]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = "-m 'not live'"
+markers = ["live: appelle le vrai LLM configuré dans .env (pytest -m live)"]
 
 [tool.mypy]
 python_version = "3.11"

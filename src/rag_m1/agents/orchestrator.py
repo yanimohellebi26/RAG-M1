@@ -15,9 +15,13 @@ from rag_m1.agents.notes_agent import NotesAgent
 from rag_m1.agents.rag_agent import RAGAgent
 from rag_m1.agents.research_agent import ResearchAgent
 from rag_m1.agents.web_agent import WebAgent
+from rag_m1.courses import get_all_courses
 from rag_m1.retrieval.engine import format_context, retrieve
 
 logger = structlog.get_logger(__name__)
+
+COURSE_CODES = {course.code for course in get_all_courses()}
+DOC_TYPES = {"cm", "td", "tp", "exam", "correction", "project", "other"}
 
 ROUTING_PROMPT = """\
 Tu es le routeur d'un système multi-agents pour un étudiant en Master 1 Informatique.
@@ -53,9 +57,15 @@ Réponds UNIQUEMENT avec un JSON valide :
 }
 ```
 
-Codes matières : ALGO, AVD, CLOUD, CWA, GL, IA, LOG, SGBDG, SGD, SD
-Types de documents : cm, td, tp, exam, correction, project, other
-"""
+Codes matières (`course_filter`) — null si la requête ne relève pas clairement d'une seule matière :
+{courses}
+
+Types de documents (`doc_type_filter`) : cm, td, tp, exam, correction, project, other — null sauf \
+si l'utilisateur demande explicitement ce type de document.
+""".replace(
+    "{courses}",
+    "\n".join(f"- {c.code} : {c.description}" for c in get_all_courses()),
+)
 
 ORCHESTRATOR_PROMPT = """\
 Tu es l'assistant principal d'un étudiant en Master 1 Informatique en France.
@@ -112,16 +122,16 @@ class Orchestrator(BaseAgent):
             elif "```" in content:
                 json_str = content.split("```")[1].split("```")[0]
 
-            routing = json.loads(json_str.strip())
+            routing = self._normalize_routing(json.loads(json_str.strip()))
             logger.info(
                 "routing_decision",
-                primary=routing.get("primary_agent"),
-                supporting=routing.get("supporting_agents", []),
-                reasoning=routing.get("reasoning", ""),
+                primary=routing["primary_agent"],
+                supporting=routing["supporting_agents"],
+                reasoning=routing["reasoning"],
             )
             return routing
 
-        except (json.JSONDecodeError, KeyError, IndexError) as e:
+        except (json.JSONDecodeError, KeyError, IndexError, TypeError) as e:
             logger.warning("routing_fallback", error=str(e))
             # Fallback : utilise l'agent RAG par défaut
             return {
@@ -132,6 +142,33 @@ class Orchestrator(BaseAgent):
                 "doc_type_filter": None,
                 "reasoning": "Fallback vers RAG (erreur de routage)",
             }
+
+    def _normalize_routing(self, raw: Any) -> dict[str, Any]:
+        """Ne garde de la réponse du LLM que des valeurs connues du système.
+
+        Un filtre inventé (« MATHS », la chaîne « null ») viderait la recherche.
+        """
+        if not isinstance(raw, dict):
+            raise TypeError("la décision de routage n'est pas un objet JSON")
+        primary = raw.get("primary_agent")
+        if primary not in self.agents:
+            raise KeyError(f"agent inconnu : {primary}")
+
+        supporting = raw.get("supporting_agents")
+        course = raw.get("course_filter")
+        doc_type = raw.get("doc_type_filter")
+        return {
+            "primary_agent": primary,
+            "supporting_agents": [
+                name
+                for name in (supporting if isinstance(supporting, list) else [])
+                if name in self.agents and name != primary
+            ],
+            "needs_rag_context": raw.get("needs_rag_context") is True,
+            "course_filter": course if course in COURSE_CODES else None,
+            "doc_type_filter": doc_type if doc_type in DOC_TYPES else None,
+            "reasoning": str(raw.get("reasoning") or ""),
+        }
 
     async def process(
         self,
