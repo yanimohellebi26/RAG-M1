@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import json
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
 
 import structlog
+
+from rag_m1.agents.llm_client import get_llm_client
 
 logger = structlog.get_logger(__name__)
 
@@ -46,6 +47,22 @@ class BaseAgent(ABC):
     async def process(self, query: str, context: dict[str, Any] | None = None) -> AgentResponse:
         """Traite une requête et retourne une réponse."""
         ...
+
+    async def answer(self, query: str, prompt: str) -> str:
+        """Interroge le LLM avec `prompt`, à la suite de la conversation.
+
+        L'historique retient la question, pas le prompt : les extraits de cours
+        joints à une question n'ont pas à être renvoyés avec les suivantes. Rien
+        n'est retenu si l'appel échoue.
+        """
+        messages = self.get_history_for_llm()
+        messages.append({"role": "user", "content": prompt})
+        response = await get_llm_client().chat(messages)
+        content = response["choices"][0]["message"]["content"]
+
+        self.add_message("user", query)
+        self.add_message("assistant", content)
+        return content
 
     def add_message(self, role: str, content: str, **metadata: Any) -> None:
         """Ajoute un message à l'historique."""

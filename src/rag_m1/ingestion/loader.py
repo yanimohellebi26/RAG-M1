@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import csv
-import io
 import tempfile
 import zipfile
 from pathlib import Path
@@ -171,6 +170,9 @@ def load_course_directory(course_dir: Path, course: CourseInfo) -> list[Document
 
         ext = file_path.suffix.lower()
         doc_type = classify_document(file_path.name)
+        # Relatif au dossier des cours : un fichier garde la même source (donc les mêmes
+        # points Qdrant) quel que soit l'endroit d'où il est indexé, hôte ou conteneur.
+        source = file_path.relative_to(course_dir.parent).as_posix()
 
         if ext == ".pdf":
             text = extract_text_from_pdf(file_path)
@@ -178,7 +180,7 @@ def load_course_directory(course_dir: Path, course: CourseInfo) -> list[Document
                 records.append(
                     DocumentRecord(
                         text=text,
-                        source_path=str(file_path),
+                        source_path=source,
                         course=course,
                         doc_type=doc_type,
                         title=file_path.stem,
@@ -191,7 +193,7 @@ def load_course_directory(course_dir: Path, course: CourseInfo) -> list[Document
                 records.append(
                     DocumentRecord(
                         text=text,
-                        source_path=str(file_path),
+                        source_path=source,
                         course=course,
                         doc_type=doc_type,
                         title=file_path.stem,
@@ -204,7 +206,7 @@ def load_course_directory(course_dir: Path, course: CourseInfo) -> list[Document
                 records.append(
                     DocumentRecord(
                         text=text,
-                        source_path=str(file_path),
+                        source_path=source,
                         course=course,
                         doc_type=doc_type,
                         title=file_path.stem,
@@ -218,7 +220,7 @@ def load_course_directory(course_dir: Path, course: CourseInfo) -> list[Document
                 records.append(
                     DocumentRecord(
                         text=text,
-                        source_path=f"{file_path}::{inner_name}",
+                        source_path=f"{source}::{inner_name}",
                         course=course,
                         doc_type=inner_type,
                         title=Path(inner_name).stem,

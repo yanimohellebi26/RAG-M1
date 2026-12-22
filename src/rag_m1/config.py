@@ -21,13 +21,27 @@ class Settings(BaseSettings):
     )
 
     # --- LLM ---
+    # Vide : déduit des clés présentes (voir agents/llm_client.py)
+    llm_provider: Literal["", "vertex", "openai", "copilot"] = ""
+    # Vide : modèle par défaut du fournisseur
+    llm_model: str = ""
+    llm_temperature: float = 0.1
+    llm_max_tokens: int = 4096
+    # Gemini seulement : sa réflexion compte dans llm_max_tokens et couperait la réponse
+    llm_reasoning_effort: str = "minimal"
+
+    vertex_api_key: str = ""
+    vertex_project: str = ""
+    vertex_location: str = "global"
+    gemini_model: str = "gemini-3.5-flash"
+
+    openai_api_key: str = ""
+    openai_base_url: str = "https://api.openai.com/v1"
+
     copilot_github_token: str = ""
     copilot_cli_path: str = "copilot"
     copilot_cli_url: str = ""
     copilot_use_logged_in_user: bool = True
-    llm_model: str = "claude-sonnet-4-20250514"
-    llm_temperature: float = 0.1
-    llm_max_tokens: int = 4096
 
     # --- Embeddings ---
     embedding_model: str = "BAAI/bge-m3"

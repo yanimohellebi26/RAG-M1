@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from rag_m1.agents.base import AgentResponse, BaseAgent
-from rag_m1.agents.llm_client import get_llm_client
 
 SYSTEM_PROMPT = """\
 Tu es un assistant de mémorisation et de répétition espacée pour un étudiant en Master 1 Informatique.
@@ -82,14 +80,7 @@ class MemoryAgent(BaseAgent):
 
 Demande : {query}"""
 
-        self.add_message("user", prompt)
-
-        llm = get_llm_client()
-        messages = self.get_history_for_llm()
-        response = await llm.chat(messages)
-        answer = response["choices"][0]["message"]["content"]
-
-        self.add_message("assistant", answer)
+        answer = await self.answer(query, prompt)
 
         return AgentResponse(
             content=answer,

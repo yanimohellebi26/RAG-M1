@@ -44,3 +44,6 @@ Thumbs.db
 # Logs
 logs/
 *.log
+
+# Essais de l évaluation (--limit, --lexical)
+evaluation/trial/

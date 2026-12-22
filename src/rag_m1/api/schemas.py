@@ -11,8 +11,12 @@ class QueryRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=5000, description="Question de l'étudiant")
     course_filter: str | None = Field(None, description="Code matière pour filtrer (ALGO, AVD, etc.)")
     doc_type_filter: str | None = Field(None, description="Type de document (cm, td, tp, exam, correction)")
-    agent: str | None = Field(None, description="Agent spécifique à utiliser (bypass orchestrateur)")
-    session_id: str | None = Field(None, description="ID de session pour maintenir le contexte")
+    agent: str | None = Field(None, description="Agent à utiliser, sans passer par le routage LLM")
+    session_id: str | None = Field(
+        None,
+        max_length=100,
+        description="Session à poursuivre (absent : une nouvelle est créée et renvoyée)",
+    )
 
 
 class SourceInfo(BaseModel):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncGenerator
@@ -10,7 +11,7 @@ import structlog
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from rag_m1.agents.orchestrator import Orchestrator
+from rag_m1.agents.orchestrator import InvalidRequestError, Orchestrator
 from rag_m1.api.schemas import (
     AgentInfo,
     CourseInfoResponse,
@@ -21,8 +22,9 @@ from rag_m1.api.schemas import (
     SourceInfo,
     SystemStatus,
 )
+from rag_m1.api.sessions import SessionStore
 from rag_m1.config import get_settings
-from rag_m1.courses import COURSES, get_all_courses
+from rag_m1.courses import get_all_courses
 from rag_m1.ingestion.pipeline import run_indexation
 from rag_m1.ingestion.vectorstore import get_collection_info
 from rag_m1.logging import setup_logging
@@ -31,7 +33,8 @@ from rag_m1.mcp.manager import MCPManager
 logger = structlog.get_logger(__name__)
 
 # Global state
-orchestrator: Orchestrator | None = None
+orchestrator: Orchestrator | None = None  # liste des agents ; les questions passent par `sessions`
+sessions = SessionStore()
 mcp_manager: MCPManager | None = None
 
 
@@ -94,12 +97,13 @@ async def query(request: QueryRequest) -> QueryResponse:
         if request.doc_type_filter:
             context["doc_type_filter"] = request.doc_type_filter
 
-        # Si un agent spécifique est demandé, l'appeler directement
-        if request.agent and request.agent in orchestrator.agents:
-            agent = orchestrator.agents[request.agent]
-            response = await agent.process(request.query, context)
-        else:
-            response = await orchestrator.process(request.query, context)
+        # Sans session_id, le client en reçoit un nouveau, à renvoyer pour poursuivre
+        session_id = request.session_id or uuid.uuid4().hex
+        session = sessions.get(session_id)
+        async with session.lock:
+            response = await session.orchestrator.process(
+                request.query, context, agent=request.agent
+            )
 
         return QueryResponse(
             content=response.content,
@@ -114,9 +118,11 @@ async def query(request: QueryRequest) -> QueryResponse:
                 for s in response.sources
             ],
             metadata=response.metadata,
-            session_id=request.session_id,
+            session_id=session_id,
         )
 
+    except InvalidRequestError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
     except Exception as e:
         logger.error("query_error", error=str(e), query=request.query[:100])
         raise HTTPException(status_code=500, detail=f"Erreur de traitement: {e}") from e

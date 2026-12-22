@@ -11,6 +11,8 @@ from rag_m1.ingestion.loader import DocumentRecord
 
 logger = structlog.get_logger(__name__)
 
+SEPARATORS = ("\n\n", "\n", ". ", " ")
+
 
 @dataclass
 class Chunk:
@@ -21,58 +23,69 @@ class Chunk:
     chunk_index: int
 
 
+def _split_pieces(text: str, max_len: int, separators: tuple[str, ...]) -> list[str]:
+    """Coupe un texte en morceaux d'au plus `max_len` caractères.
+
+    Essaie les séparateurs du plus fort au plus faible, puis coupe net. Chaque
+    séparateur reste à la fin de son morceau : la concaténation redonne le texte.
+    """
+    if len(text) <= max_len:
+        return [text]
+    if not separators:
+        return [text[i : i + max_len] for i in range(0, len(text), max_len)]
+
+    separator, weaker = separators[0], separators[1:]
+    parts = text.split(separator)
+    pieces: list[str] = []
+    for i, part in enumerate(parts):
+        if i < len(parts) - 1:
+            part += separator
+        if part:
+            pieces.extend(_split_pieces(part, max_len, weaker))
+    return pieces
+
+
+def _overlap_start(text: str, start: int, overlap: int) -> int:
+    """Début du recouvrement : au plus `overlap` caractères avant `start`, sur un mot entier."""
+    begin = max(0, start - overlap)
+    if begin == 0 or text[begin - 1].isspace():
+        return begin
+    for i in range(begin, start - 1):
+        if text[i].isspace():
+            return i + 1
+    return begin  # un seul mot très long : on le coupe
+
+
 def split_text(
     text: str,
     chunk_size: int,
     chunk_overlap: int,
-    separators: list[str] | None = None,
+    separators: tuple[str, ...] = SEPARATORS,
 ) -> list[str]:
-    """Découpe un texte en chunks avec overlap, en respectant les séparateurs."""
-    if separators is None:
-        separators = ["\n\n", "\n", ". ", " "]
+    """Découpe un texte en passages d'au plus `chunk_size` caractères.
 
+    Chaque passage reprend la fin du précédent (au plus `chunk_overlap` caractères).
+    """
+    if not 0 <= chunk_overlap < chunk_size:
+        raise ValueError("chunk_overlap doit être positif ou nul et inférieur à chunk_size")
     if len(text) <= chunk_size:
         return [text]
 
-    # Trouve le meilleur séparateur
-    best_sep = " "
-    for sep in separators:
-        if sep in text:
-            best_sep = sep
-            break
-
-    parts = text.split(best_sep)
+    # La place du recouvrement est réservée, pour que le total ne dépasse pas chunk_size.
+    max_len = chunk_size - chunk_overlap
     chunks: list[str] = []
-    current: list[str] = []
-    current_len = 0
+    start = end = 0
 
-    for part in parts:
-        part_len = len(part) + len(best_sep)
+    def flush() -> None:
+        if text[start:end].strip():
+            chunks.append(text[_overlap_start(text, start, chunk_overlap) : end].strip())
 
-        if current_len + part_len > chunk_size and current:
-            chunk_text = best_sep.join(current).strip()
-            if chunk_text:
-                chunks.append(chunk_text)
-
-            # Overlap: garde les derniers éléments
-            overlap_parts: list[str] = []
-            overlap_len = 0
-            for p in reversed(current):
-                if overlap_len + len(p) + len(best_sep) > chunk_overlap:
-                    break
-                overlap_parts.insert(0, p)
-                overlap_len += len(p) + len(best_sep)
-
-            current = overlap_parts
-            current_len = overlap_len
-
-        current.append(part)
-        current_len += part_len
-
-    if current:
-        chunk_text = best_sep.join(current).strip()
-        if chunk_text:
-            chunks.append(chunk_text)
+    for piece in _split_pieces(text, max_len, separators):
+        if end - start + len(piece) > max_len:
+            flush()
+            start = end
+        end += len(piece)
+    flush()
 
     return chunks
 

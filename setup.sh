@@ -71,13 +71,13 @@ fi
 
 # 7. Vérifier Copilot CLI
 echo ""
-echo "7️⃣  Vérification de Copilot CLI..."
+echo "7️⃣  Vérification de Copilot CLI (facultative avec une clé Vertex AI ou OpenAI)..."
 if command -v copilot &>/dev/null; then
     COPILOT_VERSION=$(copilot --version)
     echo "   ✅ Copilot CLI $COPILOT_VERSION détecté"
     echo "   Assurez-vous d'être connecté : copilot login"
 else
-    echo "   ⚠️  Copilot CLI non détecté. Installez-le via :"
+    echo "   ⚠️  Copilot CLI non détecté. Mettez une clé Vertex AI ou OpenAI dans .env, ou installez-le via :"
     echo "   https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli"
 fi
 

@@ -17,7 +17,7 @@ Les deux dépôts portent sur le même corpus (cours de M1) mais explorent deux 
 |---|---|---|
 | Architecture | un pipeline RAG unique | orchestrateur + 6 agents spécialisés |
 | Routage | — | le LLM choisit l'agent principal, les agents de support et les filtres (matière, type de document) |
-| LLM | OpenAI (gpt-4o-mini) ; Copilot SDK pour les outils visuels | GitHub Copilot SDK pour tous les appels (modèle configurable) |
+| LLM | Gemini via Vertex AI, ou OpenAI ; Copilot SDK pour les outils visuels | Gemini via Vertex AI, OpenAI (ou API compatible), ou GitHub Copilot CLI |
 | Base vectorielle | ChromaDB | Qdrant (Docker) |
 | Recherche | réécriture de requête, hybride BM25 + sémantique, re-ranking | embeddings `BAAI/bge-m3` locaux + cross-encoder `BAAI/bge-reranker-v2-m3` |
 | Interface | API Flask + frontend React | CLI (Typer + Rich) et API FastAPI, sans frontend |
@@ -54,7 +54,7 @@ flowchart TD
 
     subgraph ING["Indexation (rag-m1 index)"]
         D["Master1/<br/>PDF, ZIP, TXT, CSV"] --> L["Chargement + classification<br/>cm, td, tp, exam, correction, project"]
-        L --> C["Découpage (512 / 64)"] --> E["Embeddings bge-m3"] --> Q[("Qdrant")]
+        L --> C["Découpage<br/>512 caractères, recouvrement 64"] --> E["Embeddings bge-m3"] --> Q[("Qdrant")]
     end
 
     Q -.-> RET
@@ -67,10 +67,22 @@ flowchart TD
    `course_filter`, `doc_type_filter`). Si le JSON est invalide, la requête retombe sur l'agent `rag`.
 2. **Contexte** — si l'agent principal est `rag` ou si `needs_rag_context` est vrai, le moteur de
    retrieval encode la question (`bge-m3`), récupère 20 candidats dans Qdrant (filtrés par matière
-   et type de document si demandé) et garde les 5 meilleurs après re-ranking.
+   et type de document) et garde les 5 meilleurs après re-ranking. Un filtre choisi par
+   l'utilisateur prime sur celui du routeur ; si un filtre deviné par le routeur ne laisse aucun
+   extrait, la recherche est refaite sans lui.
 3. **Agents** — l'agent principal répond avec ce contexte ; les agents de support éventuels aussi.
+   Un agent imposé (`--agent`, champ `agent` de l'API) saute le routage mais reçoit les mêmes
+   extraits de cours.
 4. **Synthèse** — si plusieurs agents ont répondu, l'orchestrateur fusionne les réponses en une seule.
 5. **Sources** — les 5 premiers extraits (matière, document, type, score) sont joints à la réponse.
+
+### Découpage et indexation
+
+Les passages font au plus `CHUNK_SIZE` **caractères** (512 par défaut, pas des tokens) et reprennent
+jusqu'à `CHUNK_OVERLAP` caractères (64) du passage précédent. Un texte trop long est coupé aux
+paragraphes, puis aux lignes, aux phrases et aux mots. L'identifiant d'un passage dépend de son
+fichier et de sa position, et les anciens passages d'un fichier sont supprimés avant sa
+réinsertion : relancer `rag-m1 index` ne crée ni doublon ni passage périmé.
 
 ### Exemple de session
 
@@ -110,14 +122,27 @@ produite, par exemple `(notes)`, `(exercises)` ou `(orchestrator)` après une sy
 
 ### Prérequis
 - Python 3.11+
-- GitHub Copilot CLI installé et connecté (`copilot login`) : tous les appels LLM passent par le
-  [GitHub Copilot SDK](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli)
+- Un fournisseur LLM (voir ci-dessous) : une clé Vertex AI ou OpenAI, ou la Copilot CLI connectée
 - Docker (pour Qdrant)
 - Vos propres supports de cours dans `Master1/` (non fournis : le dossier est ignoré par Git)
 
 L'installation complète inclut PyTorch (dépendance de `sentence-transformers`) et le premier
 lancement télécharge les modèles `BAAI/bge-m3` et `BAAI/bge-reranker-v2-m3` depuis
 Hugging Face : prévoir plusieurs Go d'espace disque.
+
+### Fournisseur LLM
+
+`LLM_PROVIDER` choisit le fournisseur dans `.env`. Laissé vide, il est déduit des clés présentes,
+dans l'ordre du tableau. `LLM_MODEL` remplace le modèle par défaut.
+
+| `LLM_PROVIDER` | Variables | Modèle par défaut | Température |
+|---|---|---|---|
+| `vertex` | `VERTEX_API_KEY`, `VERTEX_PROJECT` | `gemini-3.5-flash` | transmise |
+| `openai` | `OPENAI_API_KEY` ; `OPENAI_BASE_URL` pour une API compatible | `gpt-4o-mini` | transmise |
+| `copilot` | aucune : [Copilot CLI](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli) connectée par `copilot login` | celui du compte | non réglable |
+
+L'indexation et la recherche tournent en local et ne demandent aucune clé ; sans fournisseur,
+seules les réponses des agents échouent.
 
 ### Installation rapide
 
@@ -140,10 +165,8 @@ source .venv/bin/activate  # Linux/macOS
 # 2. Dépendances
 pip install -e ".[dev]"
 
-# 2bis. Copilot CLI (si pas déjà fait)
-copilot login
-
-# 3. Configuration (à faire avant docker compose : le fichier .env est monté dans le conteneur API)
+# 3. Configuration : ajouter la clé du fournisseur LLM (ou lancer `copilot login`).
+#    À faire avant docker compose : le fichier .env est monté dans le conteneur API
 cp .env.example .env
 
 # 4. Lancer Qdrant
@@ -162,8 +185,8 @@ rag-m1 chat
 
 ```bash
 # Indexer les cours
-rag-m1 index
-rag-m1 index --force  # Réindexation complète
+rag-m1 index          # Met à jour les fichiers présents, sans doublon
+rag-m1 index --force  # Repart de zéro (nécessaire pour oublier un fichier supprimé)
 
 # Mode conversation interactif (commandes : agents, status, clear, quit)
 rag-m1 chat
@@ -201,6 +224,11 @@ curl -X POST http://localhost:8000/query \
   -H "Content-Type: application/json" \
   -d '{"query": "Explique les index", "course_filter": "SGD"}'
 
+# Poursuivre une conversation : renvoyer le session_id reçu dans la réponse précédente
+curl -X POST http://localhost:8000/query \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Donne un exemple", "agent": "rag", "session_id": "<session_id reçu>"}'
+
 # Indexer
 curl -X POST http://localhost:8000/index
 
@@ -209,6 +237,9 @@ curl http://localhost:8000/status
 curl http://localhost:8000/courses
 curl http://localhost:8000/agents
 ```
+
+Chaque session a son propre historique, gardé en mémoire (200 sessions au plus, perdues au
+redémarrage). L'API n'a pas d'authentification : elle est faite pour un usage local.
 
 ## 🤖 Agents
 
@@ -246,8 +277,7 @@ correspond au mapping prévu dans `MCPManager.get_tools_for_agent()`.
 
 ## 🔧 Stack technique
 
-- **LLM** : GitHub Copilot SDK (via Copilot CLI) ; modèle réglable par `LLM_MODEL`
-  (défaut : `claude-sonnet-4-20250514`)
+- **LLM** : Gemini via Vertex AI, OpenAI ou API compatible, GitHub Copilot SDK (via Copilot CLI)
 - **Embeddings** : `BAAI/bge-m3` (1024 dimensions, multilingue) via `sentence-transformers`
 - **Re-ranking** : cross-encoder `BAAI/bge-reranker-v2-m3`
 - **Vector DB** : Qdrant (`qdrant-client`)
@@ -268,7 +298,7 @@ RAG-M1/
 │   ├── cli.py               # Interface CLI
 │   ├── agents/
 │   │   ├── base.py          # Classe agent abstraite
-│   │   ├── llm_client.py    # Client LLM (GitHub Copilot SDK)
+│   │   ├── llm_client.py    # Client LLM (Vertex AI, OpenAI, Copilot)
 │   │   ├── orchestrator.py  # Routage + synthèse
 │   │   ├── rag_agent.py     # Agent RAG
 │   │   ├── notes_agent.py   # Agent Notes
@@ -289,7 +319,9 @@ RAG-M1/
 │   │   └── manager.py       # Chargement de mcp_servers.json
 │   └── api/
 │       ├── schemas.py       # Schémas Pydantic
+│       ├── sessions.py      # Un historique par session
 │       └── server.py        # Serveur FastAPI
+├── evaluation/              # Requêtes étiquetées, mesures, résultats bruts, rapport
 ├── tests/
 ├── mcp_servers.json         # Configuration MCP
 ├── docker-compose.yml       # Qdrant + API
@@ -302,9 +334,11 @@ RAG-M1/
 
 ## 🧪 Tests
 
-La suite unitaire (`tests/`) couvre la configuration, les métadonnées des matières et
-l'ingestion (classification des fichiers, découpage). Elle n'a besoin ni de Qdrant,
-ni du LLM, ni des modèles d'embedding : une installation légère suffit.
+La suite (`tests/`) couvre la configuration, l'ingestion, la recherche dans Qdrant, le client LLM,
+le routage et l'API. Qdrant y tourne en mémoire, le LLM et les modèles BGE sont remplacés par des
+doublures : ni serveur, ni clé, ni torch, une installation légère suffit. La CI construit aussi
+l'image Docker, démarre la pile complète (Qdrant + API), interroge `GET /status` et relance les
+tests dans l'image.
 
 ```bash
 # Installation légère (sans torch ni modèles BGE)
@@ -317,6 +351,82 @@ pytest
 # Ou, avec l'environnement complet (pip install -e ".[dev]")
 pytest --cov=rag_m1
 pytest -v tests/test_courses.py
+
+# Routage de 5 questions par le vrai LLM configuré dans .env (exclu par défaut)
+pytest -m live -s
+```
+
+## 📊 Évaluation
+
+Ce que mesure `evaluation/` : le routeur choisit-il le bon agent, le re-ranking aide-t-il, et les
+six agents font-ils mieux qu'un seul prompt RAG avec la même recherche et le même LLM ?
+
+<!-- EVALUATION:DEBUT -->
+
+#### Routage
+
+Modèle : `vertex/gemini-3.5-flash`, température 0. 72 requêtes étiquetées, 12 par agent (72 appels, 65651 tokens ; 1.3 s par décision en médiane).
+
+| Routeur | Bon agent principal | IC à 95 % |
+|---|---|---|
+| LLM (RAG-M1) | 100 % (72/72) | [95 ; 100] |
+| Règle par mots-clés | 56 % (40/72) | [44 ; 66] |
+| Toujours le même agent | 17 % (12/72) | [10 ; 27] |
+
+| Formulation | LLM | Mots-clés |
+|---|---|---|
+| directe (« fais une fiche ») | 36/36 | 33/36 |
+| indirecte (« une page à relire ») | 36/36 | 7/36 |
+
+Filtre matière : 64/72 corrects, 3 vers une autre matière, 5 sans filtre.
+
+Matrice de confusion du LLM (lignes : agent attendu ; colonnes : agent choisi) :
+
+| | rag | notes | exercises | memory | web | research |
+|---|---|---|---|---|---|---|
+| **rag** | 12 | · | · | · | · | · |
+| **notes** | · | 12 | · | · | · | · |
+| **exercises** | · | · | 12 | · | · | · |
+| **memory** | · | · | · | 12 | · | · |
+| **web** | · | · | · | · | 12 | · |
+| **research** | · | · | · | · | · | 12 |
+
+#### Recherche, avec et sans re-ranking
+
+_Pas encore mesuré : cette étape demande bge-m3 et le re-ranker (GPU conseillé)._
+
+#### Multi-agents contre un seul prompt RAG
+
+_Pas encore mesuré : cette étape demande bge-m3 et le re-ranker (GPU conseillé)._
+
+<!-- EVALUATION:FIN -->
+
+**Limites.**
+
+- Les 72 requêtes et leurs étiquettes (`evaluation/requests.json`) ont été rédigées par un LLM
+  (Claude) à partir du rôle des agents, avant tout essai. Elles sont donc plus nettes que de
+  vraies demandes d'étudiants : le score du routeur est un plafond, pas une prévision.
+- Les étiquettes de matière suivent les dossiers du corpus, qui range le SQL dans SGD alors que
+  l'application décrit SGD comme un cours sur MongoDB : une partie des écarts de filtre vient de là.
+- La règle par mots-clés ne connaît que les mots du prompt de routage : c'est un point de
+  comparaison simple, pas le meilleur routeur sans LLM possible.
+- Le juge est un LLM, de la même famille que celui qui répond. Il ne remplace pas des étudiants.
+- Le corpus (articles de Wikipédia) n'est pas un vrai cours de M1 et couvre mal Angular et MongoDB.
+
+**Relancer.** Les résultats bruts sont dans `evaluation/results/` ; les tableaux ci-dessus en sont
+tirés par `python -m evaluation.report`. Le corpus et les questions annotées viennent de
+[RAG-Master1](https://github.com/yanimohellebi26/RAG-Master1) (Wikipédia, CC BY-SA).
+
+```bash
+git clone https://github.com/yanimohellebi26/RAG-Master1 ../RAG-Master1
+python -m evaluation.run routing                                          # LLM seul
+python -m evaluation.run retrieval --corpus ../RAG-Master1/evaluation     # modèles BGE seuls
+python -m evaluation.run answers --corpus ../RAG-Master1/evaluation       # système complet
+python -m evaluation.report
+
+# Essai rapide, sans torch ni modèles BGE ; n'écrase jamais les résultats publiés
+python -m evaluation.run answers --corpus ../RAG-Master1/evaluation --lexical --limit 1
+python -m evaluation.report --trial
 ```
 
 ## 📄 Licence

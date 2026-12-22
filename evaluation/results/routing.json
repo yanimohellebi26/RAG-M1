@@ -1,0 +1,924 @@
+{
+ "model": "vertex/gemini-3.5-flash",
+ "calls": 72,
+ "tokens": 65651,
+ "rows": [
+  {
+   "id": "rag-01",
+   "expected": "rag",
+   "expected_course": "ALGO",
+   "wording": "direct",
+   "llm": "rag",
+   "llm_course": "ALGO",
+   "supporting": [],
+   "keywords": "rag",
+   "seconds": 1.03
+  },
+  {
+   "id": "rag-02",
+   "expected": "rag",
+   "expected_course": "SGD",
+   "wording": "direct",
+   "llm": "rag",
+   "llm_course": "SGD",
+   "supporting": [],
+   "keywords": "rag",
+   "seconds": 1.311
+  },
+  {
+   "id": "rag-03",
+   "expected": "rag",
+   "expected_course": "SD",
+   "wording": "direct",
+   "llm": "rag",
+   "llm_course": "SD",
+   "supporting": [],
+   "keywords": "rag",
+   "seconds": 0.811
+  },
+  {
+   "id": "rag-04",
+   "expected": "rag",
+   "expected_course": "CLOUD",
+   "wording": "direct",
+   "llm": "rag",
+   "llm_course": "CLOUD",
+   "supporting": [],
+   "keywords": "rag",
+   "seconds": 2.061
+  },
+  {
+   "id": "rag-05",
+   "expected": "rag",
+   "expected_course": "LOG",
+   "wording": "direct",
+   "llm": "rag",
+   "llm_course": "LOG",
+   "supporting": [],
+   "keywords": "rag",
+   "seconds": 1.726
+  },
+  {
+   "id": "rag-06",
+   "expected": "rag",
+   "expected_course": "IA",
+   "wording": "direct",
+   "llm": "rag",
+   "llm_course": "IA",
+   "supporting": [],
+   "keywords": "rag",
+   "seconds": 1.255
+  },
+  {
+   "id": "rag-07",
+   "expected": "rag",
+   "expected_course": "ALGO",
+   "wording": "indirect",
+   "llm": "rag",
+   "llm_course": "ALGO",
+   "supporting": [
+    "exercises"
+   ],
+   "keywords": "rag",
+   "seconds": 1.326
+  },
+  {
+   "id": "rag-08",
+   "expected": "rag",
+   "expected_course": "SGBDG",
+   "wording": "indirect",
+   "llm": "rag",
+   "llm_course": "LOG",
+   "supporting": [
+    "research"
+   ],
+   "keywords": "rag",
+   "seconds": 2.023
+  },
+  {
+   "id": "rag-09",
+   "expected": "rag",
+   "expected_course": "GL",
+   "wording": "indirect",
+   "llm": "rag",
+   "llm_course": "GL",
+   "supporting": [],
+   "keywords": "rag",
+   "seconds": 1.118
+  },
+  {
+   "id": "rag-10",
+   "expected": "rag",
+   "expected_course": "AVD",
+   "wording": "indirect",
+   "llm": "rag",
+   "llm_course": "AVD",
+   "supporting": [],
+   "keywords": "rag",
+   "seconds": 1.584
+  },
+  {
+   "id": "rag-11",
+   "expected": "rag",
+   "expected_course": "SD",
+   "wording": "indirect",
+   "llm": "rag",
+   "llm_course": "SD",
+   "supporting": [],
+   "keywords": "rag",
+   "seconds": 0.96
+  },
+  {
+   "id": "rag-12",
+   "expected": "rag",
+   "expected_course": "CLOUD",
+   "wording": "indirect",
+   "llm": "rag",
+   "llm_course": "CLOUD",
+   "supporting": [],
+   "keywords": "rag",
+   "seconds": 1.53
+  },
+  {
+   "id": "notes-01",
+   "expected": "notes",
+   "expected_course": "LOG",
+   "wording": "direct",
+   "llm": "notes",
+   "llm_course": "LOG",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "notes",
+   "seconds": 1.382
+  },
+  {
+   "id": "notes-02",
+   "expected": "notes",
+   "expected_course": "CLOUD",
+   "wording": "direct",
+   "llm": "notes",
+   "llm_course": "CLOUD",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.109
+  },
+  {
+   "id": "notes-03",
+   "expected": "notes",
+   "expected_course": "IA",
+   "wording": "direct",
+   "llm": "notes",
+   "llm_course": "IA",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "notes",
+   "seconds": 1.224
+  },
+  {
+   "id": "notes-04",
+   "expected": "notes",
+   "expected_course": "GL",
+   "wording": "direct",
+   "llm": "notes",
+   "llm_course": "GL",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "notes",
+   "seconds": 1.066
+  },
+  {
+   "id": "notes-05",
+   "expected": "notes",
+   "expected_course": "SD",
+   "wording": "direct",
+   "llm": "notes",
+   "llm_course": "SD",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "notes",
+   "seconds": 0.814
+  },
+  {
+   "id": "notes-06",
+   "expected": "notes",
+   "expected_course": "SGD",
+   "wording": "direct",
+   "llm": "notes",
+   "llm_course": null,
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "notes",
+   "seconds": 1.188
+  },
+  {
+   "id": "notes-07",
+   "expected": "notes",
+   "expected_course": "ALGO",
+   "wording": "indirect",
+   "llm": "notes",
+   "llm_course": "ALGO",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.468
+  },
+  {
+   "id": "notes-08",
+   "expected": "notes",
+   "expected_course": "SGBDG",
+   "wording": "indirect",
+   "llm": "notes",
+   "llm_course": "SGBDG",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.033
+  },
+  {
+   "id": "notes-09",
+   "expected": "notes",
+   "expected_course": "AVD",
+   "wording": "indirect",
+   "llm": "notes",
+   "llm_course": "AVD",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.728
+  },
+  {
+   "id": "notes-10",
+   "expected": "notes",
+   "expected_course": "SGD",
+   "wording": "indirect",
+   "llm": "notes",
+   "llm_course": null,
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.354
+  },
+  {
+   "id": "notes-11",
+   "expected": "notes",
+   "expected_course": "GL",
+   "wording": "indirect",
+   "llm": "notes",
+   "llm_course": "GL",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "notes",
+   "seconds": 1.375
+  },
+  {
+   "id": "notes-12",
+   "expected": "notes",
+   "expected_course": "CWA",
+   "wording": "indirect",
+   "llm": "notes",
+   "llm_course": "CWA",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.283
+  },
+  {
+   "id": "exercises-01",
+   "expected": "exercises",
+   "expected_course": "ALGO",
+   "wording": "direct",
+   "llm": "exercises",
+   "llm_course": "ALGO",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "exercises",
+   "seconds": 1.373
+  },
+  {
+   "id": "exercises-02",
+   "expected": "exercises",
+   "expected_course": "SGD",
+   "wording": "direct",
+   "llm": "exercises",
+   "llm_course": null,
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "exercises",
+   "seconds": 1.822
+  },
+  {
+   "id": "exercises-03",
+   "expected": "exercises",
+   "expected_course": "ALGO",
+   "wording": "direct",
+   "llm": "exercises",
+   "llm_course": "ALGO",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "exercises",
+   "seconds": 1.281
+  },
+  {
+   "id": "exercises-04",
+   "expected": "exercises",
+   "expected_course": "LOG",
+   "wording": "direct",
+   "llm": "exercises",
+   "llm_course": "LOG",
+   "supporting": [
+    "rag",
+    "memory"
+   ],
+   "keywords": "exercises",
+   "seconds": 0.873
+  },
+  {
+   "id": "exercises-05",
+   "expected": "exercises",
+   "expected_course": "ALGO",
+   "wording": "direct",
+   "llm": "exercises",
+   "llm_course": "ALGO",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "exercises",
+   "seconds": 0.771
+  },
+  {
+   "id": "exercises-06",
+   "expected": "exercises",
+   "expected_course": "SGD",
+   "wording": "direct",
+   "llm": "exercises",
+   "llm_course": null,
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "exercises",
+   "seconds": 1.443
+  },
+  {
+   "id": "exercises-07",
+   "expected": "exercises",
+   "expected_course": "ALGO",
+   "wording": "indirect",
+   "llm": "exercises",
+   "llm_course": "ALGO",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 2.169
+  },
+  {
+   "id": "exercises-08",
+   "expected": "exercises",
+   "expected_course": "CLOUD",
+   "wording": "indirect",
+   "llm": "exercises",
+   "llm_course": "CLOUD",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.291
+  },
+  {
+   "id": "exercises-09",
+   "expected": "exercises",
+   "expected_course": "LOG",
+   "wording": "indirect",
+   "llm": "exercises",
+   "llm_course": "LOG",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.343
+  },
+  {
+   "id": "exercises-10",
+   "expected": "exercises",
+   "expected_course": "SD",
+   "wording": "indirect",
+   "llm": "exercises",
+   "llm_course": "SD",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.31
+  },
+  {
+   "id": "exercises-11",
+   "expected": "exercises",
+   "expected_course": "ALGO",
+   "wording": "indirect",
+   "llm": "exercises",
+   "llm_course": "ALGO",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.364
+  },
+  {
+   "id": "exercises-12",
+   "expected": "exercises",
+   "expected_course": "SD",
+   "wording": "indirect",
+   "llm": "exercises",
+   "llm_course": "SD",
+   "supporting": [
+    "rag",
+    "memory"
+   ],
+   "keywords": "rag",
+   "seconds": 1.19
+  },
+  {
+   "id": "memory-01",
+   "expected": "memory",
+   "expected_course": "IA",
+   "wording": "direct",
+   "llm": "memory",
+   "llm_course": "IA",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "memory",
+   "seconds": 1.287
+  },
+  {
+   "id": "memory-02",
+   "expected": "memory",
+   "expected_course": "CLOUD",
+   "wording": "direct",
+   "llm": "memory",
+   "llm_course": "CLOUD",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "memory",
+   "seconds": 1.092
+  },
+  {
+   "id": "memory-03",
+   "expected": "memory",
+   "expected_course": "GL",
+   "wording": "direct",
+   "llm": "memory",
+   "llm_course": "GL",
+   "supporting": [
+    "exercises",
+    "rag"
+   ],
+   "keywords": "memory",
+   "seconds": 1.328
+  },
+  {
+   "id": "memory-04",
+   "expected": "memory",
+   "expected_course": "SGBDG",
+   "wording": "direct",
+   "llm": "memory",
+   "llm_course": "LOG",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "memory",
+   "seconds": 1.043
+  },
+  {
+   "id": "memory-05",
+   "expected": "memory",
+   "expected_course": "SGD",
+   "wording": "direct",
+   "llm": "memory",
+   "llm_course": "SGD",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "memory",
+   "seconds": 1.311
+  },
+  {
+   "id": "memory-06",
+   "expected": "memory",
+   "expected_course": "SD",
+   "wording": "direct",
+   "llm": "memory",
+   "llm_course": "SD",
+   "supporting": [
+    "notes"
+   ],
+   "keywords": "memory",
+   "seconds": 1.296
+  },
+  {
+   "id": "memory-07",
+   "expected": "memory",
+   "expected_course": "LOG",
+   "wording": "indirect",
+   "llm": "memory",
+   "llm_course": "LOG",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.136
+  },
+  {
+   "id": "memory-08",
+   "expected": "memory",
+   "expected_course": "ALGO",
+   "wording": "indirect",
+   "llm": "memory",
+   "llm_course": "ALGO",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.175
+  },
+  {
+   "id": "memory-09",
+   "expected": "memory",
+   "expected_course": "CLOUD",
+   "wording": "indirect",
+   "llm": "memory",
+   "llm_course": "CLOUD",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.43
+  },
+  {
+   "id": "memory-10",
+   "expected": "memory",
+   "expected_course": "AVD",
+   "wording": "indirect",
+   "llm": "memory",
+   "llm_course": "AVD",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.221
+  },
+  {
+   "id": "memory-11",
+   "expected": "memory",
+   "expected_course": "IA",
+   "wording": "indirect",
+   "llm": "memory",
+   "llm_course": "IA",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.319
+  },
+  {
+   "id": "memory-12",
+   "expected": "memory",
+   "expected_course": "SGD",
+   "wording": "indirect",
+   "llm": "memory",
+   "llm_course": "SGD",
+   "supporting": [
+    "exercises",
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.409
+  },
+  {
+   "id": "web-01",
+   "expected": "web",
+   "expected_course": "CWA",
+   "wording": "direct",
+   "llm": "web",
+   "llm_course": "CWA",
+   "supporting": [
+    "exercises"
+   ],
+   "keywords": "web",
+   "seconds": 1.398
+  },
+  {
+   "id": "web-02",
+   "expected": "web",
+   "expected_course": "CWA",
+   "wording": "direct",
+   "llm": "web",
+   "llm_course": "CWA",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "web",
+   "seconds": 1.469
+  },
+  {
+   "id": "web-03",
+   "expected": "web",
+   "expected_course": "CWA",
+   "wording": "direct",
+   "llm": "web",
+   "llm_course": "CWA",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "web",
+   "seconds": 1.24
+  },
+  {
+   "id": "web-04",
+   "expected": "web",
+   "expected_course": "CWA",
+   "wording": "direct",
+   "llm": "web",
+   "llm_course": "CWA",
+   "supporting": [
+    "exercises"
+   ],
+   "keywords": "web",
+   "seconds": 6.348
+  },
+  {
+   "id": "web-05",
+   "expected": "web",
+   "expected_course": "AVD",
+   "wording": "direct",
+   "llm": "web",
+   "llm_course": null,
+   "supporting": [],
+   "keywords": "rag",
+   "seconds": 1.067
+  },
+  {
+   "id": "web-06",
+   "expected": "web",
+   "expected_course": "CWA",
+   "wording": "direct",
+   "llm": "web",
+   "llm_course": "CWA",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "web",
+   "seconds": 1.339
+  },
+  {
+   "id": "web-07",
+   "expected": "web",
+   "expected_course": "CWA",
+   "wording": "indirect",
+   "llm": "web",
+   "llm_course": "CWA",
+   "supporting": [
+    "exercises"
+   ],
+   "keywords": "rag",
+   "seconds": 5.84
+  },
+  {
+   "id": "web-08",
+   "expected": "web",
+   "expected_course": "CWA",
+   "wording": "indirect",
+   "llm": "web",
+   "llm_course": "CWA",
+   "supporting": [
+    "exercises"
+   ],
+   "keywords": "rag",
+   "seconds": 12.106
+  },
+  {
+   "id": "web-09",
+   "expected": "web",
+   "expected_course": "CWA",
+   "wording": "indirect",
+   "llm": "web",
+   "llm_course": "CWA",
+   "supporting": [
+    "exercises"
+   ],
+   "keywords": "rag",
+   "seconds": 1.502
+  },
+  {
+   "id": "web-10",
+   "expected": "web",
+   "expected_course": "CWA",
+   "wording": "indirect",
+   "llm": "web",
+   "llm_course": "CWA",
+   "supporting": [],
+   "keywords": "rag",
+   "seconds": 1.253
+  },
+  {
+   "id": "web-11",
+   "expected": "web",
+   "expected_course": "CWA",
+   "wording": "indirect",
+   "llm": "web",
+   "llm_course": "CWA",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.425
+  },
+  {
+   "id": "web-12",
+   "expected": "web",
+   "expected_course": "ALGO",
+   "wording": "indirect",
+   "llm": "web",
+   "llm_course": "ALGO",
+   "supporting": [
+    "rag",
+    "exercises"
+   ],
+   "keywords": "rag",
+   "seconds": 1.26
+  },
+  {
+   "id": "research-01",
+   "expected": "research",
+   "expected_course": "IA",
+   "wording": "direct",
+   "llm": "research",
+   "llm_course": "IA",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "research",
+   "seconds": 1.092
+  },
+  {
+   "id": "research-02",
+   "expected": "research",
+   "expected_course": "SD",
+   "wording": "direct",
+   "llm": "research",
+   "llm_course": "SD",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "research",
+   "seconds": 1.369
+  },
+  {
+   "id": "research-03",
+   "expected": "research",
+   "expected_course": "SGBDG",
+   "wording": "direct",
+   "llm": "research",
+   "llm_course": "SGBDG",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "research",
+   "seconds": 0.92
+  },
+  {
+   "id": "research-04",
+   "expected": "research",
+   "expected_course": "IA",
+   "wording": "direct",
+   "llm": "research",
+   "llm_course": "ALGO",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "research",
+   "seconds": 1.301
+  },
+  {
+   "id": "research-05",
+   "expected": "research",
+   "expected_course": "SD",
+   "wording": "direct",
+   "llm": "research",
+   "llm_course": "SD",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "research",
+   "seconds": 1.032
+  },
+  {
+   "id": "research-06",
+   "expected": "research",
+   "expected_course": "CLOUD",
+   "wording": "direct",
+   "llm": "research",
+   "llm_course": "CLOUD",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.461
+  },
+  {
+   "id": "research-07",
+   "expected": "research",
+   "expected_course": "ALGO",
+   "wording": "indirect",
+   "llm": "research",
+   "llm_course": "ALGO",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.648
+  },
+  {
+   "id": "research-08",
+   "expected": "research",
+   "expected_course": "SGBDG",
+   "wording": "indirect",
+   "llm": "research",
+   "llm_course": "SGBDG",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.678
+  },
+  {
+   "id": "research-09",
+   "expected": "research",
+   "expected_course": "LOG",
+   "wording": "indirect",
+   "llm": "research",
+   "llm_course": "LOG",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 8.66
+  },
+  {
+   "id": "research-10",
+   "expected": "research",
+   "expected_course": "SD",
+   "wording": "indirect",
+   "llm": "research",
+   "llm_course": "SD",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.526
+  },
+  {
+   "id": "research-11",
+   "expected": "research",
+   "expected_course": "GL",
+   "wording": "indirect",
+   "llm": "research",
+   "llm_course": "GL",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 0.983
+  },
+  {
+   "id": "research-12",
+   "expected": "research",
+   "expected_course": "IA",
+   "wording": "indirect",
+   "llm": "research",
+   "llm_course": "IA",
+   "supporting": [
+    "rag"
+   ],
+   "keywords": "rag",
+   "seconds": 1.316
+  }
+ ]
+}

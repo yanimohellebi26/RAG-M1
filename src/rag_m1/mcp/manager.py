@@ -36,7 +36,6 @@ class MCPManager:
 
     def _resolve_env_vars(self) -> None:
         """Résout les variables d'environnement dans la config."""
-        import os
 
         settings = get_settings()
 

@@ -25,24 +25,63 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-test.txt
 
-      # Light install: the unit tests do not need torch, the BGE models,
-      # Qdrant or the LLM client, so the heavy runtime dependencies are skipped.
+      # Light install: models and LLM are faked and Qdrant runs in memory, so the
+      # heavy runtime dependencies (torch, sentence-transformers) are skipped.
       - name: Install package and test dependencies
         run: |
           python -m pip install --upgrade pip
           pip install --no-deps -e .
           pip install -r requirements-test.txt
 
-      - name: Lint (ruff, error-level rules)
-        run: ruff check --select E9,F63,F7,F82 --output-format=github .
+      - name: Lint (ruff, errors and unused code)
+        run: ruff check --select E9,F --output-format=github .
 
       - name: Tests
         run: pytest -v
 
+      - name: README tables match evaluation/results
+        run: python -m evaluation.report --check
+
   compose:
-    name: docker compose config
+    name: Docker stack (Qdrant + API)
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+
+      # Both are bind-mounted by docker-compose.yml and absent from a clone.
+      - name: Create .env and an empty course folder
+        run: |
+          cp .env.example .env
+          mkdir -p Master1
+
       - name: Validate docker-compose.yml
         run: docker compose config --quiet
+
+      - name: Build and start the stack
+        run: docker compose up -d --build
+
+      - name: Qdrant is healthy
+        run: test "$(docker inspect -f '{{.State.Health.Status}}' rag-m1-qdrant)" = healthy
+
+      # "not_found" (nothing indexed yet) proves that the API reaches Qdrant;
+      # it would answer "unreachable" otherwise.
+      - name: GET /status answers and sees Qdrant
+        run: |
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors localhost:8000/status | tee status.json
+          jq -e '.status == "ready" and (.agents | length) == 6 and .collection.status == "not_found"' status.json
+
+      - name: Tests inside the API image
+        run: >-
+          docker compose run --rm --no-deps -v "$PWD/tests:/app/tests" api
+          sh -c "pip install -q pytest pytest-asyncio && pytest -q"
+
+      - name: Image size and logs
+        if: always()
+        run: |
+          docker images
+          docker compose logs --tail 80
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v

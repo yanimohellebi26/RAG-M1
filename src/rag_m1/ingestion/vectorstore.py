@@ -10,6 +10,8 @@ from qdrant_client.models import (
     Distance,
     FieldCondition,
     Filter,
+    FilterSelector,
+    MatchAny,
     MatchValue,
     PointStruct,
     VectorParams,
@@ -61,21 +63,38 @@ def ensure_collection() -> None:
         logger.info("collection_exists", name=collection_name)
 
 
+def point_id(source: str, chunk_index: int) -> str:
+    """Identifiant stable d'un passage (Qdrant n'accepte que des UUID ou des entiers)."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{source}#{chunk_index}"))
+
+
 def upsert_chunks(chunks: list[Chunk], embeddings: list[list[float]]) -> int:
-    """Insère les chunks et leurs embeddings dans Qdrant."""
+    """Remplace dans Qdrant tous les passages des documents fournis.
+
+    Les anciens points de chaque source sont supprimés d'abord : si un document a
+    raccourci, ses derniers passages resteraient sinon dans l'index.
+    """
     settings = get_settings()
     client = get_qdrant_client()
 
+    sources = sorted({chunk.metadata["source"] for chunk in chunks})
+    client.delete(
+        collection_name=settings.qdrant_collection,
+        points_selector=FilterSelector(
+            filter=Filter(must=[FieldCondition(key="source", match=MatchAny(any=sources))])
+        ),
+    )
+
     points = [
         PointStruct(
-            id=str(uuid.uuid4()),
+            id=point_id(chunk.metadata["source"], chunk.chunk_index),
             vector=embedding,
             payload={
                 "text": chunk.text,
                 **chunk.metadata,
             },
         )
-        for chunk, embedding in zip(chunks, embeddings)
+        for chunk, embedding in zip(chunks, embeddings, strict=True)
     ]
 
     # Upsert par batches de 100
@@ -127,12 +146,12 @@ def search_similar(
 
     query_filter = Filter(must=conditions) if conditions else None
 
-    results = client.search(
+    results = client.query_points(
         collection_name=settings.qdrant_collection,
-        query_vector=query_embedding,
+        query=query_embedding,
         query_filter=query_filter,
         limit=top_k,
-    )
+    ).points
 
     return [
         {
@@ -149,19 +168,26 @@ def search_similar(
 
 
 def get_collection_info() -> dict:
-    """Retourne les informations sur la collection."""
-    settings = get_settings()
-    client = get_qdrant_client()
+    """Retourne les informations sur la collection.
+
+    `status` vaut "not_found" si la collection n'existe pas encore et
+    "unreachable" si Qdrant ne répond pas : les deux cas appellent une action
+    différente (indexer, ou démarrer Qdrant).
+    """
+    name = get_settings().qdrant_collection
     try:
-        info = client.get_collection(settings.qdrant_collection)
-        return {
-            "name": settings.qdrant_collection,
-            "points_count": info.points_count,
-            "vectors_count": info.vectors_count,
-            "status": info.status.value,
-        }
-    except Exception:
-        return {"name": settings.qdrant_collection, "status": "not_found"}
+        client = get_qdrant_client()
+        if not client.collection_exists(name):
+            return {"name": name, "status": "not_found"}
+        info = client.get_collection(name)
+    except Exception as e:
+        logger.warning("qdrant_unreachable", error=str(e))
+        return {"name": name, "status": "unreachable"}
+    return {
+        "name": name,
+        "points_count": info.points_count,
+        "status": info.status.value,
+    }
 
 
 def delete_collection() -> None:
