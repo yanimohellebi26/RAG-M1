@@ -139,8 +139,7 @@ class LLMClient:
             "max_tokens": max_tokens,
         }
         if provider == "vertex":
-            # La réflexion de Gemini compte dans max_tokens et couperait la réponse.
-            payload["reasoning_effort"] = "minimal"
+            payload["reasoning_effort"] = self.settings.llm_reasoning_effort
 
         if self._http is None:
             self._http = httpx.AsyncClient(timeout=REQUEST_TIMEOUT_S, transport=self._transport)

@@ -39,6 +39,9 @@ jobs:
       - name: Tests
         run: pytest -v
 
+      - name: README tables match evaluation/results
+        run: python -m evaluation.report --check
+
   compose:
     name: Docker stack (Qdrant + API)
     runs-on: ubuntu-latest

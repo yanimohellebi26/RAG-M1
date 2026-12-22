@@ -321,6 +321,7 @@ RAG-M1/
 │       ├── schemas.py       # Schémas Pydantic
 │       ├── sessions.py      # Un historique par session
 │       └── server.py        # Serveur FastAPI
+├── evaluation/              # Requêtes étiquetées, mesures, résultats bruts, rapport
 ├── tests/
 ├── mcp_servers.json         # Configuration MCP
 ├── docker-compose.yml       # Qdrant + API
@@ -353,6 +354,79 @@ pytest -v tests/test_courses.py
 
 # Routage de 5 questions par le vrai LLM configuré dans .env (exclu par défaut)
 pytest -m live -s
+```
+
+## 📊 Évaluation
+
+Ce que mesure `evaluation/` : le routeur choisit-il le bon agent, le re-ranking aide-t-il, et les
+six agents font-ils mieux qu'un seul prompt RAG avec la même recherche et le même LLM ?
+
+<!-- EVALUATION:DEBUT -->
+
+#### Routage
+
+Modèle : `vertex/gemini-3.5-flash`, température 0. 72 requêtes étiquetées, 12 par agent (72 appels, 65651 tokens ; 1.3 s par décision en médiane).
+
+| Routeur | Bon agent principal | IC à 95 % |
+|---|---|---|
+| LLM (RAG-M1) | 100 % (72/72) | [95 ; 100] |
+| Règle par mots-clés | 56 % (40/72) | [44 ; 66] |
+| Toujours le même agent | 17 % (12/72) | [10 ; 27] |
+
+| Formulation | LLM | Mots-clés |
+|---|---|---|
+| directe (« fais une fiche ») | 36/36 | 33/36 |
+| indirecte (« une page à relire ») | 36/36 | 7/36 |
+
+Filtre matière : 64/72 corrects, 3 vers une autre matière, 5 sans filtre.
+
+Matrice de confusion du LLM (lignes : agent attendu ; colonnes : agent choisi) :
+
+| | rag | notes | exercises | memory | web | research |
+|---|---|---|---|---|---|---|
+| **rag** | 12 | · | · | · | · | · |
+| **notes** | · | 12 | · | · | · | · |
+| **exercises** | · | · | 12 | · | · | · |
+| **memory** | · | · | · | 12 | · | · |
+| **web** | · | · | · | · | 12 | · |
+| **research** | · | · | · | · | · | 12 |
+
+#### Recherche, avec et sans re-ranking
+
+_Pas encore mesuré : cette étape demande bge-m3 et le re-ranker (GPU conseillé)._
+
+#### Multi-agents contre un seul prompt RAG
+
+_Pas encore mesuré : cette étape demande bge-m3 et le re-ranker (GPU conseillé)._
+
+<!-- EVALUATION:FIN -->
+
+**Limites.**
+
+- Les 72 requêtes et leurs étiquettes (`evaluation/requests.json`) ont été rédigées par un LLM
+  (Claude) à partir du rôle des agents, avant tout essai. Elles sont donc plus nettes que de
+  vraies demandes d'étudiants : le score du routeur est un plafond, pas une prévision.
+- Les étiquettes de matière suivent les dossiers du corpus, qui range le SQL dans SGD alors que
+  l'application décrit SGD comme un cours sur MongoDB : une partie des écarts de filtre vient de là.
+- La règle par mots-clés ne connaît que les mots du prompt de routage : c'est un point de
+  comparaison simple, pas le meilleur routeur sans LLM possible.
+- Le juge est un LLM, de la même famille que celui qui répond. Il ne remplace pas des étudiants.
+- Le corpus (articles de Wikipédia) n'est pas un vrai cours de M1 et couvre mal Angular et MongoDB.
+
+**Relancer.** Les résultats bruts sont dans `evaluation/results/` ; les tableaux ci-dessus en sont
+tirés par `python -m evaluation.report`. Le corpus et les questions annotées viennent de
+[RAG-Master1](https://github.com/yanimohellebi26/RAG-Master1) (Wikipédia, CC BY-SA).
+
+```bash
+git clone https://github.com/yanimohellebi26/RAG-Master1 ../RAG-Master1
+python -m evaluation.run routing                                          # LLM seul
+python -m evaluation.run retrieval --corpus ../RAG-Master1/evaluation     # modèles BGE seuls
+python -m evaluation.run answers --corpus ../RAG-Master1/evaluation       # système complet
+python -m evaluation.report
+
+# Essai rapide, sans torch ni modèles BGE ; n'écrase jamais les résultats publiés
+python -m evaluation.run answers --corpus ../RAG-Master1/evaluation --lexical --limit 1
+python -m evaluation.report --trial
 ```
 
 ## 📄 Licence

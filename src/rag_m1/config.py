@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     llm_model: str = ""
     llm_temperature: float = 0.1
     llm_max_tokens: int = 4096
+    # Gemini seulement : sa réflexion compte dans llm_max_tokens et couperait la réponse
+    llm_reasoning_effort: str = "minimal"
 
     vertex_api_key: str = ""
     vertex_project: str = ""
