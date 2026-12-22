@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import structlog
-from sentence_transformers import CrossEncoder
 
 from rag_m1.config import get_settings
+
+if TYPE_CHECKING:
+    from sentence_transformers import CrossEncoder
 
 logger = structlog.get_logger(__name__)
 
@@ -16,6 +20,9 @@ def get_reranker() -> CrossEncoder:
     """Retourne le modèle de reranking (singleton)."""
     global _reranker  # noqa: PLW0603
     if _reranker is None:
+        # Import différé : charge torch, inutile pour les commandes sans recherche.
+        from sentence_transformers import CrossEncoder
+
         settings = get_settings()
         logger.info("loading_reranker", model=settings.reranker_model)
         _reranker = CrossEncoder(settings.reranker_model)

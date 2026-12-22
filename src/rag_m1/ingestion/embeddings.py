@@ -5,12 +5,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import structlog
-from sentence_transformers import SentenceTransformer
 
 from rag_m1.config import get_settings
 
 if TYPE_CHECKING:
     import numpy as np
+    from sentence_transformers import SentenceTransformer
 
 logger = structlog.get_logger(__name__)
 
@@ -21,6 +21,9 @@ def get_embedding_model() -> SentenceTransformer:
     """Retourne le modèle d'embedding (singleton)."""
     global _model  # noqa: PLW0603
     if _model is None:
+        # Import différé : charge torch, inutile pour les commandes sans recherche.
+        from sentence_transformers import SentenceTransformer
+
         settings = get_settings()
         logger.info("loading_embedding_model", model=settings.embedding_model)
         _model = SentenceTransformer(settings.embedding_model)

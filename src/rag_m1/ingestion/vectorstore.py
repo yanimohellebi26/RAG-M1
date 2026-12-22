@@ -127,12 +127,12 @@ def search_similar(
 
     query_filter = Filter(must=conditions) if conditions else None
 
-    results = client.search(
+    results = client.query_points(
         collection_name=settings.qdrant_collection,
-        query_vector=query_embedding,
+        query=query_embedding,
         query_filter=query_filter,
         limit=top_k,
-    )
+    ).points
 
     return [
         {
@@ -149,19 +149,26 @@ def search_similar(
 
 
 def get_collection_info() -> dict:
-    """Retourne les informations sur la collection."""
-    settings = get_settings()
-    client = get_qdrant_client()
+    """Retourne les informations sur la collection.
+
+    `status` vaut "not_found" si la collection n'existe pas encore et
+    "unreachable" si Qdrant ne répond pas : les deux cas appellent une action
+    différente (indexer, ou démarrer Qdrant).
+    """
+    name = get_settings().qdrant_collection
     try:
-        info = client.get_collection(settings.qdrant_collection)
-        return {
-            "name": settings.qdrant_collection,
-            "points_count": info.points_count,
-            "vectors_count": info.vectors_count,
-            "status": info.status.value,
-        }
-    except Exception:
-        return {"name": settings.qdrant_collection, "status": "not_found"}
+        client = get_qdrant_client()
+        if not client.collection_exists(name):
+            return {"name": name, "status": "not_found"}
+        info = client.get_collection(name)
+    except Exception as e:
+        logger.warning("qdrant_unreachable", error=str(e))
+        return {"name": name, "status": "unreachable"}
+    return {
+        "name": name,
+        "points_count": info.points_count,
+        "status": info.status.value,
+    }
 
 
 def delete_collection() -> None:

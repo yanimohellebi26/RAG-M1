@@ -7,47 +7,28 @@ requires-python = ">=3.11"
 license = {text = "MIT"}
 
 dependencies = [
-    # --- LLM & Agent Framework ---
-    "github-copilot-sdk>=0.1.23",
-    "llama-index>=0.12.0",
-    "llama-index-llms-openai>=0.3.0",
-    "llama-index-embeddings-huggingface>=0.4.0",
-    "llama-index-vector-stores-qdrant>=0.4.0",
-    "llama-index-readers-file>=0.4.0",
-    "llama-index-postprocessor-flag-embedding-reranker>=0.3.0",
+    # --- LLM ---
+    "github-copilot-sdk>=1.0,<2",
 
     # --- Embeddings & Reranking ---
-    "sentence-transformers>=3.0.0",
-    "FlagEmbedding>=1.2.0",
+    "sentence-transformers>=3.0.0,<6",
 
     # --- Vector Store ---
-    "qdrant-client>=1.12.0",
+    "qdrant-client>=1.12.0,<2",
 
     # --- Document Processing ---
-    "pymupdf>=1.25.0",
-    "unstructured[pdf]>=0.16.0",
-    "python-docx>=1.1.0",
-    "openpyxl>=3.1.0",
-    "pandas>=2.2.0",
+    "pymupdf>=1.25.0,<2",
 
-    # --- MCP ---
-    "mcp>=1.0.0",
+    # --- API ---
+    "fastapi>=0.115.0,<1",
+    "uvicorn[standard]>=0.32.0,<1",
 
-    # --- API & Web ---
-    "fastapi>=0.115.0",
-    "uvicorn[standard]>=0.32.0",
-    "websockets>=13.0",
-    "httpx>=0.28.0",
-
-    # --- Utils ---
-    "pydantic>=2.10.0",
-    "pydantic-settings>=2.7.0",
-    "python-dotenv>=1.0.0",
+    # --- Config, CLI, logs ---
+    "pydantic>=2.10.0,<3",
+    "pydantic-settings>=2.7.0,<3",
     "rich>=13.9.0",
-    "typer>=0.15.0",
+    "typer>=0.15.0,<1",
     "structlog>=24.4.0",
-    "tenacity>=9.0.0",
-    "aiofiles>=24.1.0",
 ]
 
 [project.optional-dependencies]
@@ -77,6 +58,7 @@ select = ["E", "F", "I", "N", "W", "UP", "B", "A", "SIM", "TCH"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+pythonpath = ["src"]
 
 [tool.mypy]
 python_version = "3.11"
