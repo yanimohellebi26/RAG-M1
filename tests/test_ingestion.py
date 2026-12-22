@@ -1,8 +1,9 @@
 """Tests pour le module ingestion (loader + chunker)."""
 
-from pathlib import Path
+import pytest
 
-from rag_m1.ingestion.chunker import Chunk, split_text
+from rag_m1.ingestion import pipeline
+from rag_m1.ingestion.chunker import split_text
 from rag_m1.ingestion.loader import DocumentRecord, classify_document
 
 
@@ -63,17 +64,69 @@ def test_split_text_long():
     assert len(chunks) > 1
 
 
-def test_split_text_overlap():
-    """Les chunks devraient avoir un overlap."""
-    sentences = [f"Phrase numéro {i}." for i in range(20)]
-    text = " ".join(sentences)
-    chunks = split_text(text, chunk_size=100, chunk_overlap=30)
-    # Vérifier qu'il y a du contenu partagé entre chunks consécutifs
-    if len(chunks) > 1:
-        # Au moins un mot du premier chunk devrait apparaître dans le second
-        words_first = set(chunks[0].split())
-        words_second = set(chunks[1].split())
-        assert len(words_first & words_second) > 0
+def three_pages() -> str:
+    """Trois pages de 50 lignes jointes comme par le chargeur PDF."""
+    return "\n\n".join(
+        f"[Page {p}]\n" + "\n".join(f"Page {p}, ligne {i} : texte du cours." for i in range(50))
+        for p in (1, 2, 3)
+    )
+
+
+def shared_length(left: str, right: str) -> int:
+    """Longueur de la plus longue fin de `left` qui est aussi le début de `right`."""
+    longest = min(len(left), len(right))
+    return next(n for n in range(longest, -1, -1) if left.endswith(right[:n]))
+
+
+def test_split_text_respects_size_and_overlap():
+    chunks = split_text(three_pages(), chunk_size=512, chunk_overlap=64)
+    assert max(len(c) for c in chunks) <= 512
+    assert len(chunks) < 20  # environ 5 600 caractères : pas d'émiettement
+    for left, right in zip(chunks, chunks[1:]):
+        assert 0 < shared_length(left, right) <= 64
+
+
+def test_split_text_loses_nothing():
+    text = three_pages()
+    chunks = split_text(text, chunk_size=512, chunk_overlap=64)
+    for line in text.splitlines():
+        assert any(line in chunk for chunk in chunks)
+
+
+def test_split_text_without_any_separator():
+    chunks = split_text("a" * 1000, chunk_size=100, chunk_overlap=20)
+    assert max(len(c) for c in chunks) <= 100
+    assert len(chunks[0]) + sum(len(c) - 20 for c in chunks[1:]) == 1000
+
+
+def test_split_text_rejects_overlap_larger_than_size():
+    with pytest.raises(ValueError):
+        split_text("texte", chunk_size=50, chunk_overlap=50)
+
+
+# ── Réindexation ──
+
+def test_reindexing_leaves_no_duplicate_nor_stale_chunk(qdrant, settings, monkeypatch, tmp_path):
+    monkeypatch.setattr(pipeline, "embed_texts", lambda texts: [[1.0, 0.0, 0.0] for _ in texts])
+    course = tmp_path / "Algo"
+    course.mkdir()
+    (course / "CM1.txt").write_text(three_pages(), encoding="utf-8")
+    (course / "CM2.txt").write_text("Un cours très court.", encoding="utf-8")
+
+    def count() -> int:
+        return qdrant.count(settings.qdrant_collection).count
+
+    first = pipeline.run_indexation(tmp_path)
+    assert count() == first["points"] > 10
+
+    pipeline.run_indexation(tmp_path)
+    assert count() == first["points"]
+
+    # Le document raccourcit : ses anciens passages disparaissent
+    (course / "CM1.txt").write_text("Version courte.", encoding="utf-8")
+    pipeline.run_indexation(tmp_path)
+    points, _ = qdrant.scroll(settings.qdrant_collection)
+    assert sorted(p.payload["source"] for p in points) == ["Algo/CM1.txt", "Algo/CM2.txt"]
 
 
 # ── Tests DocumentRecord ──

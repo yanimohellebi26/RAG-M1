@@ -45,6 +45,9 @@ def run_indexation(courses_dir: Path | None = None, force: bool = False) -> dict
         logger.warning("no_documents_found")
         return {"documents": 0, "chunks": 0, "points": 0}
 
+    # Avant les embeddings, qui sont longs : échoue tout de suite si Qdrant est éteint
+    ensure_collection()
+
     # 2. Découper en chunks
     logger.info("step_2_chunking")
     chunks = chunk_all_documents(records)
@@ -56,7 +59,6 @@ def run_indexation(courses_dir: Path | None = None, force: bool = False) -> dict
 
     # 4. Stocker dans Qdrant
     logger.info("step_4_storing")
-    ensure_collection()
     points_count = upsert_chunks(chunks, embeddings)
 
     stats = {

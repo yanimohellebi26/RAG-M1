@@ -54,7 +54,7 @@ flowchart TD
 
     subgraph ING["Indexation (rag-m1 index)"]
         D["Master1/<br/>PDF, ZIP, TXT, CSV"] --> L["Chargement + classification<br/>cm, td, tp, exam, correction, project"]
-        L --> C["Découpage (512 / 64)"] --> E["Embeddings bge-m3"] --> Q[("Qdrant")]
+        L --> C["Découpage<br/>512 caractères, recouvrement 64"] --> E["Embeddings bge-m3"] --> Q[("Qdrant")]
     end
 
     Q -.-> RET
@@ -71,6 +71,14 @@ flowchart TD
 3. **Agents** — l'agent principal répond avec ce contexte ; les agents de support éventuels aussi.
 4. **Synthèse** — si plusieurs agents ont répondu, l'orchestrateur fusionne les réponses en une seule.
 5. **Sources** — les 5 premiers extraits (matière, document, type, score) sont joints à la réponse.
+
+### Découpage et indexation
+
+Les passages font au plus `CHUNK_SIZE` **caractères** (512 par défaut, pas des tokens) et reprennent
+jusqu'à `CHUNK_OVERLAP` caractères (64) du passage précédent. Un texte trop long est coupé aux
+paragraphes, puis aux lignes, aux phrases et aux mots. L'identifiant d'un passage dépend de son
+fichier et de sa position, et les anciens passages d'un fichier sont supprimés avant sa
+réinsertion : relancer `rag-m1 index` ne crée ni doublon ni passage périmé.
 
 ### Exemple de session
 
@@ -173,8 +181,8 @@ rag-m1 chat
 
 ```bash
 # Indexer les cours
-rag-m1 index
-rag-m1 index --force  # Réindexation complète
+rag-m1 index          # Met à jour les fichiers présents, sans doublon
+rag-m1 index --force  # Repart de zéro (nécessaire pour oublier un fichier supprimé)
 
 # Mode conversation interactif (commandes : agents, status, clear, quit)
 rag-m1 chat

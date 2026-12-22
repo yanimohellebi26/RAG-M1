@@ -10,6 +10,8 @@ from qdrant_client.models import (
     Distance,
     FieldCondition,
     Filter,
+    FilterSelector,
+    MatchAny,
     MatchValue,
     PointStruct,
     VectorParams,
@@ -61,21 +63,38 @@ def ensure_collection() -> None:
         logger.info("collection_exists", name=collection_name)
 
 
+def point_id(source: str, chunk_index: int) -> str:
+    """Identifiant stable d'un passage (Qdrant n'accepte que des UUID ou des entiers)."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{source}#{chunk_index}"))
+
+
 def upsert_chunks(chunks: list[Chunk], embeddings: list[list[float]]) -> int:
-    """Insère les chunks et leurs embeddings dans Qdrant."""
+    """Remplace dans Qdrant tous les passages des documents fournis.
+
+    Les anciens points de chaque source sont supprimés d'abord : si un document a
+    raccourci, ses derniers passages resteraient sinon dans l'index.
+    """
     settings = get_settings()
     client = get_qdrant_client()
 
+    sources = sorted({chunk.metadata["source"] for chunk in chunks})
+    client.delete(
+        collection_name=settings.qdrant_collection,
+        points_selector=FilterSelector(
+            filter=Filter(must=[FieldCondition(key="source", match=MatchAny(any=sources))])
+        ),
+    )
+
     points = [
         PointStruct(
-            id=str(uuid.uuid4()),
+            id=point_id(chunk.metadata["source"], chunk.chunk_index),
             vector=embedding,
             payload={
                 "text": chunk.text,
                 **chunk.metadata,
             },
         )
-        for chunk, embedding in zip(chunks, embeddings)
+        for chunk, embedding in zip(chunks, embeddings, strict=True)
     ]
 
     # Upsert par batches de 100
