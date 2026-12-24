@@ -86,34 +86,42 @@ réinsertion : relancer `rag-m1 index` ne crée ni doublon ni passage périmé.
 
 ### Exemple de session
 
-Trace **illustrative** du flux ci-dessus (les contenus entre chevrons dépendent de vos documents
-et du modèle ; ce n'est pas une sortie capturée) :
+Sortie réelle du 24 décembre 2026, coupée aux « […] », avec le corpus de l'évaluation (articles de
+Wikipédia) et Gemini 3.5 Flash. L'orchestrateur a fait travailler les agents `notes` et `rag`, puis
+a fusionné leurs réponses :
 
 ```text
-$ rag-m1 ask "Fais-moi une fiche de révision sur le pipeline d'agrégation MongoDB"
+$ rag-m1 ask "Fais une fiche sur les clauses de Horn"
 
-# 1. Décision de routage (journalisée par l'orchestrateur)
-{
-  "primary_agent": "notes",
-  "supporting_agents": [],
-  "needs_rag_context": true,
-  "course_filter": "SGD",
-  "doc_type_filter": null,
-  "reasoning": "Demande de fiche → notes, avec le contexte du cours SGD"
-}
+╭──────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Agent: orchestrator                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+[…]
+               📝 FICHE DE RÉVISION : Les Clauses de Horn & Programmation Logique
 
-# 2. Retrieval : 20 candidats filtrés sur SGD → 5 extraits après re-ranking
-# 3. Réponse de l'agent « notes »
-╭──────────────────────────────╮
-│ Agent: notes                 │
-╰──────────────────────────────╯
-<fiche structurée : définitions, étapes $match / $group / $project, exemples, pièges>
+B. La Clause de Horn
 
-                 📎 Sources
-┃ Matière                          ┃ Document ┃ Type ┃ Score ┃
-│ Systèmes de Gestion de Données   │ <titre>  │ cm   │ <…>   │
-│ Systèmes de Gestion de Données   │ <titre>  │ td   │ <…>   │
+Une clause de Horn est une clause contenant au plus un littéral positif (non nié). On distingue
+trois types de clauses de Horn :
+[…]
+A. Complexité algorithmique : Le problème HORN-SAT
+
+ • Alors que le problème de satisfaisabilité général (SAT) est NP-complet, le problème HORN-SAT
+   (déterminer si un ensemble de clauses de Horn est satisfaisable) est résoluble en temps
+   linéaire : $\mathcal{O}(N)$ où $N$ est la taille de la formule.
+[…]
+                                    📎 Sources
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━┓
+┃ Matière                                   ┃ Document             ┃ Type ┃ Score ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━┩
+│ Logique, Prolog & Logiques de Description │ negation_par_l_echec │ cm   │ 0.000 │
+[…]
+└───────────────────────────────────────────┴──────────────────────┴──────┴───────┘
 ```
+
+Cette sortie montre aussi un défaut : l'article « clause_de_horn » est dans le corpus, mais le
+routeur a limité la recherche aux documents de type `cm`, dont il ne fait pas partie. D'où une
+source voisine et un score nul (voir les limites de l'[évaluation](#-évaluation)).
 
 En mode conversation (`rag-m1 chat`), chaque réponse est précédée du nom de l'agent qui l'a
 produite, par exemple `(notes)`, `(exercises)` ou `(orchestrator)` après une synthèse.
@@ -361,6 +369,11 @@ pytest -m live -s
 Ce que mesure `evaluation/` : le routeur choisit-il le bon agent, le re-ranking aide-t-il, et les
 six agents font-ils mieux qu'un seul prompt RAG avec la même recherche et le même LLM ?
 
+**En bref** : le routeur choisit toujours le bon agent sur ces requêtes, le re-ranking n'aide pas, et
+les six agents ne font pas mieux qu'un seul prompt, pour 3,7 fois plus d'appels et une latence
+triplée. Ils sont préférés pour les fiches et la recherche documentaire, pas pour les questions de
+cours.
+
 <!-- EVALUATION:DEBUT -->
 
 #### Routage
@@ -402,7 +415,27 @@ Matrice de confusion du LLM (lignes : agent attendu ; colonnes : agent choisi) :
 
 #### Multi-agents contre un seul prompt RAG
 
-_Pas encore mesuré : cette étape demande bge-m3 et le re-ranker (GPU conseillé)._
+Réponses : `vertex/gemini-3.5-flash` ; juge : `vertex/gemini-3.8-flash`. 72 requêtes, jugées deux fois à l'aveugle avec les réponses échangées ; un système ne gagne que si les deux jugements le désignent. 0 jugement(s) illisible(s), comptés comme égalité.
+
+| Multi-agents préféré | Prompt unique préféré | Égalité | Écart (IC à 95 %) |
+|---|---|---|---|
+| 29 | 31 | 12 | -3 points [-25 ; +18] |
+
+| Système | Appels LLM (moyenne) | Tokens (moyenne) | Latence médiane |
+|---|---|---|---|
+| Multi-agents | 3.7 | 7918 | 16.8 s |
+| Prompt unique | 1.0 | 1790 | 5.1 s |
+
+Un premier jugement donnait 37 / 21 / 14. Il est écarté : sa consigne ne disait pas que les réponses citent des extraits de cours, et le juge prenait souvent ces citations pour des inventions. Les mêmes réponses ont été rejugées avec une consigne qui le précise ; les deux séries sont dans `evaluation/results/answers.json`.
+
+| Agent attendu | Multi-agents | Prompt unique | Égalité |
+|---|---|---|---|
+| rag | 0 | 10 | 2 |
+| notes | 8 | 3 | 1 |
+| exercises | 4 | 6 | 2 |
+| memory | 7 | 4 | 1 |
+| web | 2 | 6 | 4 |
+| research | 8 | 2 | 2 |
 
 <!-- EVALUATION:FIN -->
 
@@ -415,7 +448,15 @@ _Pas encore mesuré : cette étape demande bge-m3 et le re-ranker (GPU conseill�
   l'application décrit SGD comme un cours sur MongoDB : une partie des écarts de filtre vient de là.
 - La règle par mots-clés ne connaît que les mots du prompt de routage : c'est un point de
   comparaison simple, pas le meilleur routeur sans LLM possible.
-- Le juge est un LLM, de la même famille que celui qui répond. Il ne remplace pas des étudiants.
+- Un défaut pénalise le multi-agents : le routeur devine un type de document alors que sa consigne
+  le réserve aux demandes explicites. En rejouant le routage, c'est le cas de 27 requêtes sur 72,
+  dont 8 des 12 questions de cours. Or ce type est déduit du nom du fichier : 71 des 82 articles
+  sont classés `other`, donc cachés par le filtre. Le prompt unique, sans filtre, n'est pas touché.
+  Le défaut n'est pas corrigé, et la comparaison n'a pas été refaite sans lui.
+- Le juge est un LLM (Gemini), de la même famille que celui qui répond. Il ne remplace pas des
+  étudiants, et personne n'a relu ses verdicts un par un.
+- Les latences sont indicatives : bge-m3 et le re-ranker tournaient sur un GPU distant partagé avec
+  d'autres calculs, à travers un tunnel SSH. Les deux systèmes passaient par le même chemin.
 - Le corpus (articles de Wikipédia) n'est pas un vrai cours de M1 et couvre mal Angular et MongoDB.
 
 **Relancer.** Les résultats bruts sont dans `evaluation/results/` ; les tableaux ci-dessus en sont

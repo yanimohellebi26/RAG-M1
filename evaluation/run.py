@@ -62,6 +62,9 @@ Critères, du plus au moins important :
 2. elle est exacte, et n'invente ni source ni référence ;
 3. elle est claire et utile pour réviser.
 
+Les deux réponses s'appuient sur des extraits de cours que tu ne vois pas. Une mention comme
+« Source 2 » ou « extrait 3 » y renvoie : ce n'est ni une invention, ni un mérite.
+
 La longueur n'est pas un critère. En cas de qualité équivalente, réponds « tie ».
 
 Réponds UNIQUEMENT avec un JSON : {"winner": "1" ou "2" ou "tie", "reason": "une phrase"}"""
