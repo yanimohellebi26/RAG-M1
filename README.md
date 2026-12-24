@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/yanimohellebi26/RAG-M1/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/RAG-M1/actions/workflows/ci.yml)
 
+> **In English.** The multi-agent version of a course assistant: an LLM orchestrator hands each question to one of six specialised agents (course, notes, exercises, quizzes, Angular, research), over bge-m3 embeddings in Qdrant with re-ranking. On 72 requests judged blind by another model, it does no better than a single prompt: 29 wins against 31, with 12 ties. The simpler [RAG-Master1](https://github.com/yanimohellebi26/RAG-Master1) is therefore the one to start from. The course files are not published, and this version has no online demo.
+
 Système de **Retrieval-Augmented Generation** multi-agents pour interroger et réviser les
 cours de Master 1 Informatique. Un orchestrateur analyse chaque question, choisit un ou
 plusieurs agents spécialisés (cours, fiches, exercices, flashcards, web, recherche), leur
