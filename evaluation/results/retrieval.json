@@ -1,0 +1,434 @@
+{
+ "reachable": 60,
+ "embedding": "BAAI/bge-m3",
+ "reranker": "BAAI/bge-reranker-v2-m3",
+ "chunk_size": 512,
+ "chunk_overlap": 64,
+ "corpus": {
+  "documents": 82,
+  "chunks": 2379,
+  "points": 2379
+ },
+ "rows": [
+  {
+   "id": "algo-01",
+   "vector_rank": 2,
+   "reranked_rank": 2,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "algo-02",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "algo-03",
+   "vector_rank": 16,
+   "reranked_rank": 16,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "algo-04",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "algo-05",
+   "vector_rank": 4,
+   "reranked_rank": 3,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "algo-06",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "analyseexplo-01",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "analyseexplo-02",
+   "vector_rank": 5,
+   "reranked_rank": 4,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "analyseexplo-03",
+   "vector_rank": 4,
+   "reranked_rank": 1,
+   "vector_document_rank": 4,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "analyseexplo-04",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "analyseexplo-05",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "analyseexplo-06",
+   "vector_rank": 2,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "cwa-01",
+   "vector_rank": 2,
+   "reranked_rank": 1,
+   "vector_document_rank": 2,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "cwa-02",
+   "vector_rank": 7,
+   "reranked_rank": 9,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "cwa-03",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "cwa-04",
+   "vector_rank": 1,
+   "reranked_rank": 8,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "cwa-05",
+   "vector_rank": 17,
+   "reranked_rank": 6,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "cwa-06",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "cloud-01",
+   "vector_rank": null,
+   "reranked_rank": null,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "cloud-02",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "cloud-03",
+   "vector_rank": 4,
+   "reranked_rank": 6,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "cloud-04",
+   "vector_rank": null,
+   "reranked_rank": null,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "cloud-05",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "cloud-06",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "genielog-01",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "genielog-02",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "genielog-03",
+   "vector_rank": 2,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "genielog-04",
+   "vector_rank": 3,
+   "reranked_rank": 9,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "genielog-05",
+   "vector_rank": null,
+   "reranked_rank": null,
+   "vector_document_rank": 2,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "genielog-06",
+   "vector_rank": 20,
+   "reranked_rank": 16,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "ia-01",
+   "vector_rank": null,
+   "reranked_rank": null,
+   "vector_document_rank": 2,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "ia-02",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "ia-03",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "ia-04",
+   "vector_rank": 4,
+   "reranked_rank": 4,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "ia-05",
+   "vector_rank": 2,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "ia-06",
+   "vector_rank": 13,
+   "reranked_rank": 10,
+   "vector_document_rank": 10,
+   "reranked_document_rank": 9
+  },
+  {
+   "id": "logique-01",
+   "vector_rank": 1,
+   "reranked_rank": 2,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "logique-02",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "logique-03",
+   "vector_rank": 5,
+   "reranked_rank": 8,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "logique-04",
+   "vector_rank": 16,
+   "reranked_rank": 5,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "logique-05",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "logique-06",
+   "vector_rank": 11,
+   "reranked_rank": 3,
+   "vector_document_rank": 3,
+   "reranked_document_rank": 3
+  },
+  {
+   "id": "sgbdgraphes-01",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "sgbdgraphes-02",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "sgbdgraphes-03",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "sgbdgraphes-04",
+   "vector_rank": 1,
+   "reranked_rank": 8,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "sgbdgraphes-05",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "sgbdgraphes-06",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "sgd-01",
+   "vector_rank": 20,
+   "reranked_rank": 3,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "sgd-02",
+   "vector_rank": 2,
+   "reranked_rank": 6,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "sgd-03",
+   "vector_rank": 2,
+   "reranked_rank": 3,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "sgd-04",
+   "vector_rank": 1,
+   "reranked_rank": 2,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "sgd-05",
+   "vector_rank": 7,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "sgd-06",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "systdistri-01",
+   "vector_rank": 7,
+   "reranked_rank": 1,
+   "vector_document_rank": 2,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "systdistri-02",
+   "vector_rank": 3,
+   "reranked_rank": 2,
+   "vector_document_rank": 2,
+   "reranked_document_rank": 2
+  },
+  {
+   "id": "systdistri-03",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "systdistri-04",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "systdistri-05",
+   "vector_rank": 1,
+   "reranked_rank": 1,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  },
+  {
+   "id": "systdistri-06",
+   "vector_rank": 5,
+   "reranked_rank": 4,
+   "vector_document_rank": 1,
+   "reranked_document_rank": 1
+  }
+ ]
+}

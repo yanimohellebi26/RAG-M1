@@ -393,7 +393,12 @@ Matrice de confusion du LLM (lignes : agent attendu ; colonnes : agent choisi) :
 
 #### Recherche, avec et sans re-ranking
 
-_Pas encore mesuré : cette étape demande bge-m3 et le re-ranker (GPU conseillé)._
+60 questions annotées de RAG-Master1, 82 articles, 2379 passages de 512 caractères au plus ; 60/60 réponses retrouvables (un extrait contient au moins la moitié du passage annoté).
+
+| Rappel@5 | Bon passage | IC à 95 % | Bon document | IC à 95 % |
+|---|---|---|---|---|
+| `BAAI/bge-m3` seul | 77 % (46/60) | [65 ; 86] | 98 % (59/60) | [91 ; 100] |
+| puis `BAAI/bge-reranker-v2-m3` | 75 % (45/60) | [63 ; 84] | 98 % (59/60) | [91 ; 100] |
 
 #### Multi-agents contre un seul prompt RAG
 
