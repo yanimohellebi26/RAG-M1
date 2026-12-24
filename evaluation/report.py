@@ -133,6 +133,17 @@ def answers_section(data: dict) -> str:
             f"| {statistics.median(r[key]['seconds'] for r in rows):.1f} s |"
         )
 
+    first = Counter(r["first_judging"]["winner"] for r in rows if "first_judging" in r)
+    if first:
+        lines += [
+            "",
+            "Un premier jugement donnait "
+            f"{first['multi']} / {first['single']} / {first['tie']}. Il est écarté : sa consigne ne "
+            "disait pas que les réponses citent des extraits de cours, et le juge prenait souvent "
+            "ces citations pour des inventions. Les mêmes réponses ont été rejugées avec une "
+            "consigne qui le précise ; les deux séries sont dans `evaluation/results/answers.json`.",
+        ]
+
     lines += ["", "| Agent attendu | Multi-agents | Prompt unique | Égalité |", "|---|---|---|---|"]
     for agent in AGENTS:
         group = Counter(r["winner"] for r in rows if r["agent"] == agent)
