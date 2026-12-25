@@ -13,6 +13,12 @@ fournit les extraits de cours pertinents retrouvés dans Qdrant, puis synthétis
 
 ## 🔀 RAG-M1 et RAG-Master1
 
+**Lequel choisir ?** RAG-Master1 dans la plupart des cas : sur 72 demandes jugées à l'aveugle, les six
+agents ne font pas mieux qu'un seul prompt (29 préférences contre 31, 12 égalités), pour 3,7 fois plus
+d'appels et une réponse en 16,8 s au lieu de 5,1 s. RAG-M1 garde un intérêt pour les fiches (8 contre 3)
+et la recherche documentaire (8 contre 2) ; pour une question de cours, le prompt unique l'emporte
+10 fois sur 12. Ces sous-groupes ne comptent que 12 demandes chacun. Détail dans [Évaluation](#-évaluation).
+
 Les deux dépôts portent sur le même corpus (cours de M1) mais explorent deux architectures :
 
 | | [RAG-Master1](https://github.com/yanimohellebi26/RAG-Master1) | **RAG-M1** (ce dépôt) |
