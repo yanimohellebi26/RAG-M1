@@ -15,7 +15,7 @@ et tracker la maîtrise des concepts.
 **Capacités** :
 1. **Flashcards** : Génère des cartes recto/verso optimisées pour la mémorisation
 2. **Répétition espacée** : Planifie les révisions selon l'algorithme SM-2
-3. **Anki** : Création de decks Anki (via MCP AnkiConnect)
+3. **Anki** : Cartes à importer dans Anki par l'étudiant (tu n'y as pas accès)
 4. **Tracking** : Suivi de la maîtrise par matière et concept
 
 **Types de flashcards** :

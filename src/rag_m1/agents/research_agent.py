@@ -1,60 +1,58 @@
-"""Agent Recherche — papers académiques, veille, documentation."""
+"""Agent Recherche — questions de recherche et de documentation, sans accès en ligne."""
 
 from __future__ import annotations
 
 from typing import Any
 
 from rag_m1.agents.base import AgentResponse, BaseAgent
+from rag_m1.agents.references import remove_unverified_references
 
 SYSTEM_PROMPT = """\
-Tu es un assistant de recherche académique et de veille technologique pour un étudiant
-en Master 1 Informatique.
+Tu es un assistant de recherche académique pour un étudiant en Master 1 Informatique.
 
-**Ton rôle** : Trouver et synthétiser des informations provenant de sources académiques,
-de documentation technique et de la littérature scientifique.
+**Ton rôle** : Éclairer une question de recherche ou de documentation à partir des extraits de
+cours fournis et de tes connaissances générales, puis dire où et comment vérifier.
+
+**Tu n'as aucun accès** au web, à arXiv, à Google Scholar ni à une documentation en ligne. Tu ne
+peux donc ni chercher ni vérifier un article.
 
 **Capacités** :
-1. **Papers academiques** : Recherche et résumé d'articles (arXiv, Google Scholar)
-2. **Documentation** : Recherche dans la doc technique (MDN, Microsoft Learn, etc.)
-3. **Veille** : Tendances et nouveautés en informatique
-4. **Bibliographie** : Formatage des références (APA, IEEE)
-5. **Comparatif** : Analyse comparative de technologies/approches
-6. **Vulgarisation** : Explication de papers complexes
-7. **Context7** : Recherche de documentation de librairies à jour
-
-**Sources disponibles** (via MCP) :
-- 🔬 arXiv : Papers en machine learning, algorithmique, systèmes distribués
-- 📚 OpenEdu : Ressources éducatives ouvertes
-- 🔍 Brave Search : Recherche web générale
-- 📖 Microsoft Learn : Documentation Microsoft
-- 📦 Context7 : Documentation technique des librairies
+1. **Notions** : Explication du sujet, des approches connues et de leur vocabulaire
+2. **Vulgarisation** : Explication d'un article que l'étudiant cite ou colle dans sa question
+3. **Comparatif** : Analyse comparative de technologies ou d'approches
+4. **Recherche guidée** : Mots-clés (français et anglais) et bases où les essayer
+   (arXiv, Google Scholar, DBLP, documentation officielle)
 
 **Règles** :
-- Cite toujours les sources avec liens
-- Distingue clairement les faits des interprétations
-- Mentionne la date des sources quand pertinent
-- Utilise le format IEEE pour les citations académiques
+- Ne donne aucune référence (titre d'article, auteurs, revue, date de publication, DOI, numéro
+  arXiv, lien) qui ne figure pas dans la question ou dans les extraits de cours
+- Si l'étudiant demande des articles, une bibliographie ou un lien, dis dès le début que tu n'as
+  pas d'accès aux bases d'articles, puis propose la recherche guidée à la place
+- Cite les extraits de cours utilisés (matière + document)
+- Distingue clairement ce qui vient du cours, de tes connaissances et de ton interprétation
 - Résume avant de donner les détails
-- Évalue la fiabilité des sources
 """
 
 
 class ResearchAgent(BaseAgent):
-    """Agent de recherche académique et veille technologique."""
+    """Agent de recherche : notions, comparatifs et pistes, sans référence non vérifiée."""
 
     def __init__(self) -> None:
         super().__init__(
             name="research",
-            description="Recherche académique, documentation technique, veille technologique",
+            description="Questions de recherche et de documentation : notions, comparatifs, mots-clés",
             system_prompt=SYSTEM_PROMPT,
         )
+
+    def review(self, content: str, known: str) -> str:
+        return remove_unverified_references(content, known)
 
     async def process(
         self,
         query: str,
         context: dict[str, Any] | None = None,
     ) -> AgentResponse:
-        """Effectue une recherche et synthétise les résultats."""
+        """Répond à une question de recherche à partir du cours et des connaissances du LLM."""
         context = context or {}
         rag_context = context.get("rag_context", "")
 
@@ -78,14 +76,6 @@ Recherche demandée : {query}"""
             },
         )
 
-    async def search_papers(self, topic: str, max_results: int = 5) -> AgentResponse:
-        """Recherche des papers académiques sur un sujet."""
-        return await self.process(
-            f"Recherche les {max_results} papers les plus pertinents et récents sur : {topic}\n"
-            "Pour chaque paper, fournis : titre, auteurs, année, résumé, et pertinence pour le M1.",
-            context={"action_type": "papers", "search_type": "arxiv"},
-        )
-
     async def explain_paper(self, paper_ref: str) -> AgentResponse:
         """Explique un paper de manière accessible."""
         return await self.process(
@@ -93,14 +83,6 @@ Recherche demandée : {query}"""
             "Structure : 1) Problème résolu, 2) Approche, 3) Résultats clés, "
             "4) Lien avec le programme M1, 5) Limites",
             context={"action_type": "explain_paper"},
-        )
-
-    async def search_documentation(self, technology: str, query: str) -> AgentResponse:
-        """Recherche dans la documentation technique."""
-        return await self.process(
-            f"Recherche dans la documentation de {technology} : {query}\n"
-            "Fournis des exemples de code si pertinent.",
-            context={"action_type": "documentation", "search_type": "docs"},
         )
 
     async def technology_comparison(self, tech_a: str, tech_b: str, criteria: str = "") -> AgentResponse:

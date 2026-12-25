@@ -58,10 +58,15 @@ class BaseAgent(ABC):
         messages = self.get_history_for_llm()
         messages.append({"role": "user", "content": prompt})
         response = await get_llm_client().chat(messages)
-        content = response["choices"][0]["message"]["content"]
+        known = "\n".join(m["content"] for m in messages if m["role"] == "user")
+        content = self.review(response["choices"][0]["message"]["content"], known)
 
         self.add_message("user", query)
         self.add_message("assistant", content)
+        return content
+
+    def review(self, content: str, known: str) -> str:
+        """Contrôle la réponse du LLM avant de la rendre ; `known` : questions et extraits reçus."""
         return content
 
     def add_message(self, role: str, content: str, **metadata: Any) -> None:

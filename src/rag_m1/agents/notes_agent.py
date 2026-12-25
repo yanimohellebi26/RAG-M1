@@ -16,7 +16,7 @@ et générer des résumés de cours.
 1. **Fiches de Révision** : Génère des fiches structurées (définitions, théorèmes, exemples)
 2. **Résumés** : Condense un cours ou chapitre en points essentiels
 3. **Mind Maps** : Propose des structures de cartes mentales (en texte/Mermaid)
-4. **Notion** : Peut créer et organiser des pages dans Notion (via MCP)
+4. **Notion** : Propose une organisation de pages à recopier dans Notion (tu n'y as pas accès)
 5. **Comparaisons** : Tableaux comparatifs entre concepts
 
 **Format des fiches** :

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from typing import Any
 
 import structlog
@@ -14,6 +15,7 @@ from rag_m1.agents.llm_client import get_llm_client
 from rag_m1.agents.memory_agent import MemoryAgent
 from rag_m1.agents.notes_agent import NotesAgent
 from rag_m1.agents.rag_agent import RAGAgent
+from rag_m1.agents.references import remove_unverified_references
 from rag_m1.agents.research_agent import ResearchAgent
 from rag_m1.agents.web_agent import WebAgent
 from rag_m1.courses import get_all_courses
@@ -23,6 +25,16 @@ logger = structlog.get_logger(__name__)
 
 COURSE_CODES = {course.code for course in get_all_courses()}
 DOC_TYPES = {"cm", "td", "tp", "exam", "correction", "project", "other"}
+
+# Façons de demander un type de document ; « other » ne se demande pas
+DOC_TYPE_WORDS = {
+    "cm": r"cm|cours magistra(?:l|ux)|diapos?|slides?",
+    "td": r"tds?|travaux dirigés",
+    "tp": r"tps?|travaux pratiques",
+    "exam": r"exam|examens?|annales?|partiels?|contrôles?",
+    "correction": r"corrigés?|corrections?",
+    "project": r"projets?",
+}
 
 ROUTING_PROMPT = """\
 Tu es le routeur d'un système multi-agents pour un étudiant en Master 1 Informatique.
@@ -78,7 +90,7 @@ Tu reçois les réponses des agents et tu les synthétises en une réponse cohé
 - Réponds toujours en français (sauf si demandé autrement)
 - Synthétise les réponses des agents si plusieurs ont contribué
 - Ajoute du contexte et des transitions si nécessaire
-- Cite les sources quand disponibles
+- Cite les extraits de cours utilisés par les agents ; n'ajoute aucun article, auteur ni lien
 - Reste pédagogique et encourageant
 - Si un agent n'a pas pu répondre, mentionne-le et propose des alternatives
 """
@@ -176,6 +188,16 @@ class Orchestrator(BaseAgent):
         }
 
     @staticmethod
+    def _requested_doc_type(query: str, guessed: str | None) -> str | None:
+        """Garde le type deviné par le routeur si la question le nomme vraiment.
+
+        Le routeur propose souvent « cm » pour une simple question de cours, ce qui cacherait
+        tous les documents classés autrement.
+        """
+        words = DOC_TYPE_WORDS.get(guessed or "")
+        return guessed if words and re.search(rf"\b(?:{words})\b", query, re.IGNORECASE) else None
+
+    @staticmethod
     def _check(value: str | None, allowed: set[str], label: str) -> str | None:
         """Retrouve la valeur connue, sans tenir compte de la casse (« sgd » → « SGD »)."""
         if not value:
@@ -232,7 +254,9 @@ class Orchestrator(BaseAgent):
 
         # Ce que l'utilisateur demande prime sur ce que le routeur devine
         course_filter = user_course or routing["course_filter"]
-        doc_type_filter = user_doc_type or routing["doc_type_filter"]
+        doc_type_filter = user_doc_type or self._requested_doc_type(
+            query, routing["doc_type_filter"]
+        )
 
         # 2. Récupérer le contexte RAG si nécessaire, une seule fois pour tous les agents
         rag_context = ""
@@ -270,6 +294,10 @@ class Orchestrator(BaseAgent):
             final_response = await self._synthesize(
                 query, primary_response, supporting_responses
             )
+            if "research" in (primary, *(r.agent_name for r in supporting_responses)):
+                final_response.content = remove_unverified_references(
+                    final_response.content, f"{query}\n{rag_context}"
+                )
         else:
             final_response = primary_response
 

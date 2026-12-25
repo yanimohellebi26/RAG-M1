@@ -29,6 +29,7 @@ class FakeLLM:
         self.routing = {"primary_agent": "rag", "needs_rag_context": True}
         self.routing_calls = 0
         self.agent_calls = []
+        self.answer = None  # réponse imposée aux agents
 
     async def chat(self, messages, temperature=None, max_tokens=None):
         if messages[0]["content"] == orchestrator.ROUTING_PROMPT:
@@ -36,7 +37,7 @@ class FakeLLM:
             content = json.dumps(self.routing)
         else:
             self.agent_calls.append(messages)
-            content = f"Réponse {len(self.agent_calls)}"
+            content = self.answer or f"Réponse {len(self.agent_calls)}"
         return {"choices": [{"message": {"content": content}}]}
 
     async def close(self):
@@ -66,7 +67,7 @@ def searches(monkeypatch):
 
 async def test_user_filter_beats_router(llm, searches):
     llm.routing.update(course_filter="ALGO", doc_type_filter="cm")
-    response = await Orchestrator().process("Explique les index", {"course_filter": "SGD"})
+    response = await Orchestrator().process("Un CM sur les index", {"course_filter": "SGD"})
     assert searches[0] == ("SGD", "cm")
     assert response.metadata["filters"]["course"] == "SGD"
 
@@ -76,6 +77,22 @@ async def test_empty_search_drops_only_guessed_filters(llm, searches):
     response = await Orchestrator().process("Parcours en largeur", {"doc_type_filter": "cm"})
     assert searches == [("SGD", "cm"), (None, "cm")]
     assert response.sources[0]["title"] == "CM1"
+
+
+@pytest.mark.parametrize(
+    ("query", "guessed", "searched"),
+    [
+        ("Fais une fiche sur les clauses de Horn", "cm", None),
+        ("Que dit le CM sur les clauses de Horn ?", "cm", "cm"),
+        ("Montre-moi les annales de réseaux", "exam", "exam"),
+        ("Corrige mon code", "correction", None),
+        ("Le tri par tas", "other", None),
+    ],
+)
+async def test_guessed_type_needs_the_question_to_name_it(llm, searches, query, guessed, searched):
+    llm.routing.update(doc_type_filter=guessed)
+    await Orchestrator().process(query)
+    assert searches[0] == (None, searched)
 
 
 async def test_user_filter_is_never_dropped(llm, searches):
@@ -116,6 +133,25 @@ async def test_history_keeps_question_not_passages(llm, searches):
         {"role": "user", "content": "Première question"},
         {"role": "assistant", "content": "Réponse 1"},
     ]
+
+
+@pytest.mark.parametrize("supporting", [[], ["rag"]])
+async def test_research_gives_no_reference_from_memory(llm, searches, supporting):
+    llm.routing.update(primary_agent="research", supporting_agents=supporting)
+    llm.answer = "Lis arXiv:2401.03456 (https://arxiv.org/abs/2401.03456)."
+    orchestrator_ = Orchestrator()
+    response = await orchestrator_.process("Cherche des papers récents")
+    assert "2401.03456" not in response.content
+    assert "2401.03456" not in str(orchestrator_.agents["research"].conversation_history)
+    system = llm.agent_calls[0][0]["content"]
+    assert "Tu n'as aucun accès" in system
+    assert "MCP" not in system
+
+
+async def test_research_keeps_the_reference_of_the_question(llm, searches):
+    llm.answer = "L'article arXiv:1707.01873 compare des protocoles."
+    response = await Orchestrator().process("Explique arXiv:1707.01873", agent="research")
+    assert response.content == llm.answer
 
 
 async def test_unknown_values_are_refused(llm, searches):
@@ -163,6 +199,36 @@ def test_api_refuses_unknown_agent(api):
     response = api.post("/query", json={"query": "question", "agent": "cuisine"})
     assert response.status_code == 422
     assert "exercises" in response.json()["detail"]
+
+
+def test_api_index_without_body_leaves_the_api_available(api, monkeypatch):
+    calls, during = [], []
+
+    def fake_indexation(**options):
+        calls.append(options)
+        during.append(api.get("/agents").status_code)  # bloquerait si l'API était figée
+        during.append(api.post("/index").status_code)
+        return {"documents": 1, "chunks": 2, "points": 2}
+
+    monkeypatch.setattr(server, "run_indexation", fake_indexation)
+    response = api.post("/index")
+    assert response.status_code == 200, response.text
+    assert during == [200, 409]
+    api.post("/index", json={"force": True, "courses_dir": "/etc"})
+    assert calls == [{"force": False}, {"force": True}]
+
+
+def test_api_answers_only_local_pages(api, llm):
+    for origin, code in [("https://evil.example", 403), ("null", 403), ("http://localhost:4200", 200)]:
+        response = api.post("/query", json={"query": "question"}, headers={"Origin": origin})
+        assert response.status_code == code
+    assert response.headers["access-control-allow-origin"] == "http://localhost:4200"
+    preflight = {"Origin": "http://localhost.evil.example", "Access-Control-Request-Method": "POST"}
+    assert "access-control-allow-origin" not in api.options("/query", headers=preflight).headers
+
+
+def test_api_listens_on_this_machine_only(settings):
+    assert settings.api_host == "127.0.0.1"
 
 
 def test_api_status(api):
