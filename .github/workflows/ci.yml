@@ -74,7 +74,7 @@ jobs:
       - name: Tests inside the API image
         run: >-
           docker compose run --rm --no-deps -v "$PWD/tests:/app/tests" api
-          sh -c "pip install -q pytest pytest-asyncio && pytest -q"
+          sh -c "pip install -q pytest pytest-asyncio && python -m pytest -q"
 
       - name: Image size and logs
         if: always()

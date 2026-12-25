@@ -21,6 +21,10 @@ RUN pip install --no-cache-dir -e .
 
 COPY mcp_servers.json .
 
+# Unprivileged user; its home receives the Hugging Face models
+RUN useradd --create-home --uid 1000 app
+USER app
+
 # Port
 EXPOSE 8000
 

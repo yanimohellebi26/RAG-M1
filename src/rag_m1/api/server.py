@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import asyncio
+import re
 import uuid
 from contextlib import asynccontextmanager
-from pathlib import Path
 from typing import AsyncGenerator
 
 import structlog
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from rag_m1.agents.orchestrator import InvalidRequestError, Orchestrator
 from rag_m1.api.schemas import (
@@ -36,6 +38,10 @@ logger = structlog.get_logger(__name__)
 orchestrator: Orchestrator | None = None  # liste des agents ; les questions passent par `sessions`
 sessions = SessionStore()
 mcp_manager: MCPManager | None = None
+indexing = asyncio.Lock()
+
+# L'API est locale : seules les pages servies par cette machine peuvent l'appeler
+LOCAL_ORIGIN = r"https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?"
 
 
 @asynccontextmanager
@@ -66,11 +72,20 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS pour le frontend
+
+@app.middleware("http")
+async def refuse_foreign_origins(request: Request, call_next) -> Response:
+    """Refuse les requêtes envoyées par la page d'un autre site."""
+    origin = request.headers.get("origin")
+    if origin and not re.fullmatch(LOCAL_ORIGIN, origin):
+        return JSONResponse({"detail": "Origine refusée : API locale"}, status_code=403)
+    return await call_next(request)
+
+
+# CORS pour un frontend local
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origin_regex=LOCAL_ORIGIN,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -129,15 +144,17 @@ async def query(request: QueryRequest) -> QueryResponse:
 
 
 @app.post("/index", response_model=IndexResponse)
-async def index(request: IndexRequest) -> IndexResponse:
-    """Lance l'indexation des cours."""
-    try:
-        courses_dir = Path(request.courses_dir) if request.courses_dir else None
-        stats = run_indexation(courses_dir=courses_dir, force=request.force)
-        return IndexResponse(**stats)
-    except Exception as e:
-        logger.error("indexation_error", error=str(e))
-        raise HTTPException(status_code=500, detail=f"Erreur d'indexation: {e}") from e
+async def index(request: IndexRequest | None = None) -> IndexResponse:
+    """Lance l'indexation de `COURSES_DIR` ; l'API reste disponible pendant ce temps."""
+    if indexing.locked():
+        raise HTTPException(status_code=409, detail="Une indexation est déjà en cours")
+    async with indexing:
+        try:
+            stats = await asyncio.to_thread(run_indexation, force=bool(request and request.force))
+            return IndexResponse(**stats)
+        except Exception as e:
+            logger.error("indexation_error", error=str(e))
+            raise HTTPException(status_code=500, detail=f"Erreur d'indexation: {e}") from e
 
 
 @app.get("/status", response_model=SystemStatus)

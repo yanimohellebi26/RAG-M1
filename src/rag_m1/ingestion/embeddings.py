@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from typing import TYPE_CHECKING
 
 import structlog
@@ -15,19 +16,21 @@ if TYPE_CHECKING:
 logger = structlog.get_logger(__name__)
 
 _model: SentenceTransformer | None = None
+_loading = threading.Lock()  # une question pendant l'indexation ne charge pas le modèle deux fois
 
 
 def get_embedding_model() -> SentenceTransformer:
     """Retourne le modèle d'embedding (singleton)."""
     global _model  # noqa: PLW0603
-    if _model is None:
-        # Import différé : charge torch, inutile pour les commandes sans recherche.
-        from sentence_transformers import SentenceTransformer
+    with _loading:
+        if _model is None:
+            # Import différé : charge torch, inutile pour les commandes sans recherche.
+            from sentence_transformers import SentenceTransformer
 
-        settings = get_settings()
-        logger.info("loading_embedding_model", model=settings.embedding_model)
-        _model = SentenceTransformer(settings.embedding_model)
-        logger.info("embedding_model_loaded", model=settings.embedding_model)
+            settings = get_settings()
+            logger.info("loading_embedding_model", model=settings.embedding_model)
+            _model = SentenceTransformer(settings.embedding_model)
+            logger.info("embedding_model_loaded", model=settings.embedding_model)
     return _model
 
 

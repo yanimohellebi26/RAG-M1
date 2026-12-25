@@ -42,7 +42,6 @@ class IndexRequest(BaseModel):
     """Requête d'indexation."""
 
     force: bool = Field(False, description="Forcer la réindexation complète")
-    courses_dir: str | None = Field(None, description="Répertoire des cours (défaut: config)")
 
 
 class IndexResponse(BaseModel):
