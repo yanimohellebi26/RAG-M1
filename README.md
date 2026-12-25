@@ -398,7 +398,7 @@ pour la recherche documentaire, mais ils y citent des articles qui n'existent pa
 
 #### Routage
 
-Modèle : `vertex/gemini-3.5-flash`, température 0. 72 requêtes étiquetées, 12 par agent (72 appels, 65651 tokens ; 1.3 s par décision en médiane).
+Modèle : `vertex/gemini-3.5-flash`, température 0. 72 requêtes étiquetées, 12 par agent (72 appels, 65610 tokens ; 1.1 s par décision en médiane).
 
 | Routeur | Bon agent principal | IC à 95 % |
 |---|---|---|
@@ -411,7 +411,9 @@ Modèle : `vertex/gemini-3.5-flash`, température 0. 72 requêtes étiquetées, 
 | directe (« fais une fiche ») | 36/36 | 33/36 |
 | indirecte (« une page à relire ») | 36/36 | 7/36 |
 
-Filtre matière : 64/72 corrects, 3 vers une autre matière, 5 sans filtre.
+Filtre matière : 63/72 corrects, 3 vers une autre matière, 6 sans filtre.
+
+Filtre de type : proposé par le LLM pour 26 requêtes sur 72, appliqué à la recherche pour 2 (il faut que la question nomme ce type).
 
 Matrice de confusion du LLM (lignes : agent attendu ; colonnes : agent choisi) :
 
@@ -482,9 +484,11 @@ Références citées dans les 12 réponses « research », contrôlées le 25 d�
 - Un défaut pénalise le multi-agents : le routeur devine un type de document alors que sa consigne
   le réserve aux demandes explicites. En rejouant le routage, c'est le cas de 27 requêtes sur 72,
   dont 8 des 12 questions de cours. Or ce type est déduit du nom du fichier : 71 des 82 articles
-  sont classés `other`, donc cachés par le filtre. Le prompt unique, sans filtre, n'est pas touché.
-  Le défaut est corrigé depuis, mais la comparaison n'a pas été refaite : les chiffres ci-dessus sont
-  ceux d'avant la correction.
+  étaient classés `other`, donc cachés par le filtre. Le prompt unique, sans filtre, n'est pas touché.
+  Le défaut est corrigé depuis : le filtre ne sert plus que pour les 2 requêtes qui parlent d'un
+  examen ou d'un partiel, et le nom du fichier n'est plus mal lu (« moustaches » passait pour un cours
+  à cause de « ch »). Le routage a été remesuré après la correction ; la comparaison des réponses ne l'a
+  pas été, et ses chiffres sont ceux d'avant.
 - Le juge est un LLM (Gemini), de la même famille que celui qui répond. Il ne remplace pas des
   étudiants, et personne n'a relu ses verdicts un par un.
 - Les latences sont indicatives : bge-m3 et le re-ranker tournaient sur un GPU distant partagé avec
@@ -501,6 +505,11 @@ python -m evaluation.run routing                                          # LLM 
 python -m evaluation.run retrieval --corpus ../RAG-Master1/evaluation     # modèles BGE seuls
 python -m evaluation.run answers --corpus ../RAG-Master1/evaluation       # système complet
 python -m evaluation.report
+
+# Modèles BGE sur une machine à GPU, clé du LLM gardée sur la vôtre
+python -m evaluation.serve_models --port 8100                             # sur la machine à GPU
+ssh -N -L 8100:127.0.0.1:8100 machine-gpu                                 # sur la vôtre
+python -m evaluation.run answers --corpus ../RAG-Master1/evaluation --models-url http://127.0.0.1:8100
 
 # Essai rapide, sans torch ni modèles BGE ; n'écrase jamais les résultats publiés
 python -m evaluation.run answers --corpus ../RAG-Master1/evaluation --lexical --limit 1

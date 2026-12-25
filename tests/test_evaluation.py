@@ -2,14 +2,16 @@
 
 import argparse
 import json
+import threading
 from collections import Counter
+from http.server import HTTPServer
 
 import pytest
 
 # L'image Docker ne contient que src/ : ces tests n'y ont pas d'objet
 pytest.importorskip("evaluation")
 
-from evaluation import metrics, run  # noqa: E402
+from evaluation import metrics, run, serve_models  # noqa: E402
 from rag_m1.agents.orchestrator import COURSE_CODES  # noqa: E402
 from rag_m1.ingestion import embeddings, vectorstore  # noqa: E402
 from rag_m1.retrieval import reranker  # noqa: E402
@@ -77,6 +79,33 @@ def test_covers_passage():
 )
 def test_combine_verdicts(first, swapped, winner):
     assert metrics.combine_verdicts(first, swapped) == winner
+
+
+def test_remote_models_give_the_same_results(settings, monkeypatch):
+    """Un modèle servi par HTTP répond comme le même modèle chargé sur place."""
+    settings.embedding_dimension = 64
+    for module, name in [(embeddings, "_model"), (reranker, "_reranker")]:
+        monkeypatch.setattr(module, name, None)
+    run.use_lexical_models()
+    encoder, scorer = embeddings._model, reranker._reranker
+    texts = [f"passage numéro {n} sur les graphes" for n in range(300)]  # plus d'un envoi
+    pairs = [("les graphes", texts[0]), ("Prolog", texts[1])]
+
+    routes = {
+        "/encode": lambda batch: encoder.encode(batch).tolist(),
+        "/predict": scorer.predict,
+    }
+    monkeypatch.setattr(serve_models, "ROUTES", routes)
+    server = HTTPServer(("127.0.0.1", 0), serve_models.Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        run.use_remote_models(f"http://127.0.0.1:{server.server_port}")
+        assert embeddings.embed_texts(texts) == encoder.encode(texts)
+        assert embeddings.embed_query(texts[0]) == encoder.encode(texts[:1])[0]
+        assert reranker._reranker.predict(pairs) == scorer.predict(pairs)
+    finally:
+        server.shutdown()
+        server.server_close()
 
 
 def test_retrieval_step(settings, monkeypatch, tmp_path):
