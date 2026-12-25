@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/yanimohellebi26/RAG-M1/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/RAG-M1/actions/workflows/ci.yml)
 
-> **In English.** The multi-agent version of a course assistant: an LLM orchestrator hands each question to one of six specialised agents (course, notes, exercises, quizzes, Angular, research), over bge-m3 embeddings in Qdrant with re-ranking. On 72 requests judged blind by another model, it does no better than a single prompt: 29 wins against 31, with 12 ties. The simpler [RAG-Master1](https://github.com/yanimohellebi26/RAG-Master1) is therefore the one to start from. The course files are not published, and this version has no online demo.
+> **In English.** The multi-agent version of a course assistant: an LLM orchestrator hands each question to one of six specialised agents (course, notes, exercises, quizzes, Angular, research), over bge-m3 embeddings in Qdrant with re-ranking. On 72 requests judged blind by another model, it does no better than a single prompt: 29 wins against 31, with 12 ties. The agents have no online tool: the research agent now says so and gives no reference it cannot trace to the question or the course files. The simpler [RAG-Master1](https://github.com/yanimohellebi26/RAG-Master1) is therefore the one to start from. The course files are not published, and this version has no online demo.
 
 Système de **Retrieval-Augmented Generation** multi-agents pour interroger et réviser les
 cours de Master 1 Informatique. Un orchestrateur analyse chaque question, choisit un ou
@@ -15,9 +15,11 @@ fournit les extraits de cours pertinents retrouvés dans Qdrant, puis synthétis
 
 **Lequel choisir ?** RAG-Master1 dans la plupart des cas : sur 72 demandes jugées à l'aveugle, les six
 agents ne font pas mieux qu'un seul prompt (29 préférences contre 31, 12 égalités), pour 3,7 fois plus
-d'appels et une réponse en 16,8 s au lieu de 5,1 s. RAG-M1 garde un intérêt pour les fiches (8 contre 3)
-et la recherche documentaire (8 contre 2) ; pour une question de cours, le prompt unique l'emporte
-10 fois sur 12. Ces sous-groupes ne comptent que 12 demandes chacun. Détail dans [Évaluation](#-évaluation).
+d'appels et une réponse en 16,8 s au lieu de 5,1 s. RAG-M1 garde un intérêt pour les fiches (8 contre 3) ;
+pour une question de cours, le prompt unique l'emporte 10 fois sur 12. Ces sous-groupes ne comptent que
+12 demandes chacun. Le juge préférait aussi RAG-M1 pour la recherche documentaire (8 contre 2), mais
+plusieurs articles cités n'existent pas : ce score ne dit rien de la fiabilité des sources. Détail
+dans [Évaluation](#-évaluation).
 
 Les deux dépôts portent sur le même corpus (cours de M1) mais explorent deux architectures :
 
@@ -76,7 +78,8 @@ flowchart TD
 2. **Contexte** — si l'agent principal est `rag` ou si `needs_rag_context` est vrai, le moteur de
    retrieval encode la question (`bge-m3`), récupère 20 candidats dans Qdrant (filtrés par matière
    et type de document) et garde les 5 meilleurs après re-ranking. Un filtre choisi par
-   l'utilisateur prime sur celui du routeur ; si un filtre deviné par le routeur ne laisse aucun
+   l'utilisateur prime sur celui du routeur. Le type de document proposé par le routeur ne sert que
+   si la question le nomme (« le TD », « les annales ») ; si un filtre deviné ne laisse aucun
    extrait, la recherche est refaite sans lui.
 3. **Agents** — l'agent principal répond avec ce contexte ; les agents de support éventuels aussi.
    Un agent imposé (`--agent`, champ `agent` de l'API) saute le routage mais reçoit les mêmes
@@ -127,9 +130,10 @@ A. Complexité algorithmique : Le problème HORN-SAT
 └───────────────────────────────────────────┴──────────────────────┴──────┴───────┘
 ```
 
-Cette sortie montre aussi un défaut : l'article « clause_de_horn » est dans le corpus, mais le
-routeur a limité la recherche aux documents de type `cm`, dont il ne fait pas partie. D'où une
-source voisine et un score nul (voir les limites de l'[évaluation](#-évaluation)).
+Cette sortie montre aussi un défaut, corrigé depuis : l'article « clause_de_horn » est dans le
+corpus, mais le routeur avait limité la recherche aux documents de type `cm`, dont il ne fait pas
+partie. D'où une source voisine et un score nul. Le type proposé par le routeur est maintenant ignoré
+quand la question ne le demande pas (voir les limites de l'[évaluation](#-évaluation)).
 
 En mode conversation (`rag-m1 chat`), chaque réponse est précédée du nom de l'agent qui l'a
 produite, par exemple `(notes)`, `(exercises)` ou `(orchestrator)` après une synthèse.
@@ -245,7 +249,7 @@ curl -X POST http://localhost:8000/query \
   -H "Content-Type: application/json" \
   -d '{"query": "Donne un exemple", "agent": "rag", "session_id": "<session_id reçu>"}'
 
-# Indexer
+# Indexer le dossier COURSES_DIR (l'API reste disponible ; 409 si une indexation est en cours)
 curl -X POST http://localhost:8000/index
 
 # Status, matières, agents
@@ -255,7 +259,9 @@ curl http://localhost:8000/agents
 ```
 
 Chaque session a son propre historique, gardé en mémoire (200 sessions au plus, perdues au
-redémarrage). L'API n'a pas d'authentification : elle est faite pour un usage local.
+redémarrage). L'API n'a pas d'authentification : elle est faite pour un usage local. Elle écoute donc
+sur `127.0.0.1` (Docker publie aussi ses ports sur cette adresse) et refuse les requêtes envoyées par
+la page d'un autre site.
 
 ## 🤖 Agents
 
@@ -266,7 +272,7 @@ redémarrage). L'API n'a pas d'authentification : elle est faite pour un usage l
 | **exercises** | Exercices, correction de code | filesystem |
 | **memory** | Flashcards, quiz | anki |
 | **web** | Projets Angular/TypeScript | filesystem |
-| **research** | Papers, documentation | arxiv, brave-search, context7 |
+| **research** | Notions, comparatifs, mots-clés pour chercher des articles ou une documentation | arxiv, brave-search, context7 |
 
 L'**orchestrateur** analyse chaque requête et la route vers le(s) agent(s) approprié(s).
 
@@ -275,6 +281,11 @@ Notion, arXiv, Context7, Anki, sequential-thinking) et `MCPManager` les charge, 
 variables d'environnement et les affiche dans `rag-m1 status` et `GET /status`. Les agents ne
 les appellent pas encore : le client LLM actuel n'expose pas d'outils. La colonne ci-dessus
 correspond au mapping prévu dans `MCPManager.get_tools_for_agent()`.
+
+L'agent `research` n'a donc pas accès à arXiv ni au web. Sa consigne lui fait dire qu'il ne peut pas
+chercher d'articles et lui interdit d'en citer de mémoire ; le code retire en plus de ses réponses
+les liens, DOI et numéros arXiv absents de la question et des extraits de cours
+(`agents/references.py`). Un titre ou un auteur cité sans identifiant échapperait à ce contrôle.
 
 ## 📚 Matières couvertes
 
@@ -321,6 +332,7 @@ RAG-M1/
 │   │   ├── exercises_agent.py # Agent Exercices
 │   │   ├── memory_agent.py  # Agent Mémoire
 │   │   ├── web_agent.py     # Agent Web
+│   │   ├── references.py    # Retrait des références non vérifiées
 │   │   └── research_agent.py # Agent Recherche
 │   ├── ingestion/
 │   │   ├── loader.py        # Chargement multi-format + classification
@@ -379,8 +391,8 @@ six agents font-ils mieux qu'un seul prompt RAG avec la même recherche et le m�
 
 **En bref** : le routeur choisit toujours le bon agent sur ces requêtes, le re-ranking n'aide pas, et
 les six agents ne font pas mieux qu'un seul prompt, pour 3,7 fois plus d'appels et une latence
-triplée. Ils sont préférés pour les fiches et la recherche documentaire, pas pour les questions de
-cours.
+triplée. Ils sont préférés pour les fiches, pas pour les questions de cours. Le juge les préfère aussi
+pour la recherche documentaire, mais ils y citent des articles qui n'existent pas.
 
 <!-- EVALUATION:DEBUT -->
 
@@ -445,10 +457,21 @@ Un premier jugement donnait 37 / 21 / 14. Il est écarté : sa consigne ne disai
 | web | 2 | 6 | 4 |
 | research | 8 | 2 | 2 |
 
+Références citées dans les 12 réponses « research », contrôlées le 25 décembre 2026 avec arXiv, Crossref et les adresses données :
+
+| Système | Réponses touchées | Article introuvable | Référence erronée | Lien mort |
+|---|---|---|---|---|
+| Multi-agents | 7/12 | 5 | 5 | 2 |
+| Prompt unique | 1/12 | 2 | 1 | 0 |
+
 <!-- EVALUATION:FIN -->
 
 **Limites.**
 
+- L'agent `research` citait de mémoire. Le contrôle des références le montre, et le juge ne l'a relevé
+  qu'en partie, faute de pouvoir les vérifier. Chaque référence fausse est décrite dans
+  `evaluation/results/answers.json` (`reference_check`), à côté des réponses laissées telles quelles.
+  L'agent ne donne plus de référence non vérifiée, et la comparaison n'a pas été refaite depuis.
 - Les 72 requêtes et leurs étiquettes (`evaluation/requests.json`) ont été rédigées par un LLM
   (Claude) à partir du rôle des agents, avant tout essai. Elles sont donc plus nettes que de
   vraies demandes d'étudiants : le score du routeur est un plafond, pas une prévision.
@@ -460,7 +483,8 @@ Un premier jugement donnait 37 / 21 / 14. Il est écarté : sa consigne ne disai
   le réserve aux demandes explicites. En rejouant le routage, c'est le cas de 27 requêtes sur 72,
   dont 8 des 12 questions de cours. Or ce type est déduit du nom du fichier : 71 des 82 articles
   sont classés `other`, donc cachés par le filtre. Le prompt unique, sans filtre, n'est pas touché.
-  Le défaut n'est pas corrigé, et la comparaison n'a pas été refaite sans lui.
+  Le défaut est corrigé depuis, mais la comparaison n'a pas été refaite : les chiffres ci-dessus sont
+  ceux d'avant la correction.
 - Le juge est un LLM (Gemini), de la même famille que celui qui répond. Il ne remplace pas des
   étudiants, et personne n'a relu ses verdicts un par un.
 - Les latences sont indicatives : bge-m3 et le re-ranker tournaient sur un GPU distant partagé avec

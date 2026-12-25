@@ -1,6 +1,10 @@
 {
  "model": "vertex/gemini-3.5-flash",
  "judge": "vertex/gemini-3.8-flash",
+ "reference_check": {
+  "date": "25 décembre 2026",
+  "method": "Références des 12 demandes « research » comparées à arXiv, à Crossref et aux adresses citées. Seules celles qui posent problème sont listées ; les réponses et les jugements sont ceux du 24 décembre, inchangés."
+ },
  "rows": [
   {
    "id": "rag-01",
@@ -2676,7 +2680,46 @@
      "reason": "La réponse 1 cite de vrais papiers et algorithmes récents et reconnus (comme l'article Forward-Forward de Hinton ou LOMO), tandis que la réponse 2 hallucine des références arXiv et des auteurs fictifs."
     }
    ],
-   "winner": "single"
+   "winner": "single",
+   "reference_check": {
+    "multi": [
+     {
+      "reference": "[1] K. Song, « A Survey of Backpropagation Alternatives for Training Deep Neural Networks »",
+      "status": "introuvable",
+      "identifier": "2401.03456",
+      "finding": "arXiv:2401.03456 est « On a Theorem by Schlenk »"
+     },
+     {
+      "reference": "[2] J. Gomez, « Memory-Efficient Backpropagation via Activation Recomputation and Quantization »",
+      "status": "introuvable",
+      "identifier": "2311.08942",
+      "finding": "arXiv:2311.08942 est « Thermally-Resilient Soft Gripper for On-Orbit Operations »"
+     },
+     {
+      "reference": "[3] L. Zhang et M. Wang, « On the Convergence of Backpropagation with Momentum in Non-Convex Landscapes »",
+      "status": "introuvable",
+      "identifier": "2309.12541",
+      "finding": "arXiv:2309.12541 est « Real-time feedback protocols for optimizing fault-tolerant two-qubit gate fidelities in a silicon spin system »"
+     }
+    ],
+    "single": [
+     {
+      "reference": "« Physical Alignment in Neuromorphic Hardware » (2023)",
+      "status": "introuvable",
+      "finding": "aucun article de ce titre sur arXiv"
+     },
+     {
+      "reference": "« Memory-Efficient Backpropagation for Large Language Models » (2023)",
+      "status": "introuvable",
+      "finding": "aucun article de ce titre sur arXiv"
+     },
+     {
+      "reference": "« Practical Quasi-Newton Methods for Deep Learning » (2022)",
+      "status": "erronée",
+      "finding": "le titre réel est « Practical Quasi-Newton Methods for Training Deep Neural Networks » (arXiv:2006.08877, 2020)"
+     }
+    ]
+   }
   },
   {
    "id": "research-02",
@@ -2720,7 +2763,24 @@
      "reason": "La réponse 2 fournit une sélection d'articles plus complète et rigoureuse (incluant notamment un article SoK idéal pour un niveau master), enrichie d'une bibliographie formelle et d'explications très claires pour les révisions."
     }
    ],
-   "winner": "multi"
+   "winner": "multi",
+   "reference_check": {
+    "multi": [
+     {
+      "reference": "[5] S. Bano et al., « Consensus in the Age of Blockchains »",
+      "status": "erronée",
+      "identifier": "1707.01873",
+      "finding": "l'article est arXiv:1711.03936 ; arXiv:1707.01873 est « Blockchain Consensus Protocols in the Wild »"
+     },
+     {
+      "reference": "[2] M. Castro et B. Liskov, « Practical Byzantine Fault Tolerance »",
+      "status": "lien mort",
+      "identifier": "https://www.usenix.org/legacy/publications/library/proceedings/osdi99/full_papers/castro/castro.pdf",
+      "finding": "l'article existe, l'adresse donnée répond 404"
+     }
+    ],
+    "single": []
+   }
   },
   {
    "id": "research-03",
@@ -2764,7 +2824,18 @@
      "reason": "La réponse 2 fournit des liens plus complets et précis vers la documentation officielle, accompagnés d'explications techniques, d'exemples pratiques et de conseils très pertinents pour un niveau Master 1."
     }
    ],
-   "winner": "multi"
+   "winner": "multi",
+   "reference_check": {
+    "multi": [
+     {
+      "reference": "Neo4j Cypher Manual, page « CREATE INDEX »",
+      "status": "lien mort",
+      "identifier": "https://neo4j.com/docs/cypher-manual/current/indexes/semantic-indexes/create-indexes/",
+      "finding": "l'adresse répond 404"
+     }
+    ],
+    "single": []
+   }
   },
   {
    "id": "research-04",
@@ -2808,7 +2879,18 @@
      "reason": "La réponse 2 propose un véritable état de l'art académique de niveau Master avec les références bibliographiques clés, les étapes détaillées de MCTS et une présentation technique plus rigoureuse."
     }
    ],
-   "winner": "multi"
+   "winner": "multi",
+   "reference_check": {
+    "multi": [
+     {
+      "reference": "[2] A. Plaat et al., « Best-first Fixed-depth Minimax Algorithms »",
+      "status": "erronée",
+      "identifier": "cs/9601103",
+      "finding": "paru dans Artificial Intelligence, vol. 87, p. 255-293 (doi:10.1016/0004-3702(95)00126-3), et non dans IEEE TPAMI ; arXiv:cs/9601103 n'existe pas"
+     }
+    ],
+    "single": []
+   }
   },
   {
    "id": "research-05",
@@ -2852,7 +2934,11 @@
      "reason": "La réponse 2 est plus précise et fidèle aux spécificités du papier de recherche original (détails sur la gestion des pannes selon le type de worker, mécanisme crucial des Backup Tasks/stragglers, diagramme ASCII clair)."
     }
    ],
-   "winner": "multi"
+   "winner": "multi",
+   "reference_check": {
+    "multi": [],
+    "single": []
+   }
   },
   {
    "id": "research-06",
@@ -2896,7 +2982,23 @@
      "reason": "La réponse 1 répond directement et précisément sans inventer de références bibliographiques douteuses ou fictives, contrairement à la réponse 2 qui présente des citations académiques inventées (ex. fausse référence IEEE) et un méta-discours superflu sur une 'équipe d'agents'."
     }
    ],
-   "winner": "single"
+   "winner": "single",
+   "reference_check": {
+    "multi": [
+     {
+      "reference": "[3] T. de Valk, « The Shift from Traditional Virtualization to Cloud-Native Infrastructure: A Post-VMware Era Analysis »",
+      "status": "introuvable",
+      "finding": "aucun article de ce titre dans Crossref"
+     },
+     {
+      "reference": "[4] M. Tu, « eBPF-based Container Networking: Performance and Security Survey »",
+      "status": "introuvable",
+      "identifier": "2308.12456",
+      "finding": "arXiv:2308.12456 est « Flow patterns induced by a moving disturbance in rotational flows within the forced Korteweg-de Vries equation »"
+     }
+    ],
+    "single": []
+   }
   },
   {
    "id": "research-07",
@@ -2940,7 +3042,11 @@
      "reason": "La réponse 1 va directement à l'essentiel avec exactitude, évitant le préambule inutile et le ton artificiel d'équipe d'assistants de la réponse 2."
     }
    ],
-   "winner": "tie"
+   "winner": "tie",
+   "reference_check": {
+    "multi": [],
+    "single": []
+   }
   },
   {
    "id": "research-08",
@@ -2984,7 +3090,11 @@
      "reason": "La réponse 1 cite fidèlement les sources fournies en contexte sans inventer de références bibliographiques complètes, contrairement à la réponse 2 qui hallucine des citations IEEE."
     }
    ],
-   "winner": "tie"
+   "winner": "tie",
+   "reference_check": {
+    "multi": [],
+    "single": []
+   }
   },
   {
    "id": "research-09",
@@ -3028,7 +3138,11 @@
      "reason": "La réponse 2 répond de manière exhaustive et rigoureuse à la question d'un étudiant de Master 1 en couvrant les étapes majeures depuis DPLL (notamment la révolution CDCL avec GRASP, Chaff, MiniSAT, ManySAT et l'état de l'art), tout en fournissant les références bibliographiques exactes et un tableau récapitulatif très utile pour réviser, là où la réponse 1 se limite trop strictement à des extraits manifestement incomplets."
     }
    ],
-   "winner": "multi"
+   "winner": "multi",
+   "reference_check": {
+    "multi": [],
+    "single": []
+   }
   },
   {
    "id": "research-10",
@@ -3072,7 +3186,24 @@
      "reason": "La réponse 2 répond parfaitement à la question sur ce que dit la littérature académique concernant les limites pratiques du théorème CAP (critique du '2 sur 3', théorème PACELC d'Abadi, définitions strictes de Gilbert & Lynch, articles fondateurs cités précisément), là où la réponse 1 se contente d'expliquer le théorème lui-même et s'autocensure en déclarant que ses sources ne couvrent pas le sujet."
     }
    ],
-   "winner": "multi"
+   "winner": "multi",
+   "reference_check": {
+    "multi": [
+     {
+      "reference": "[2] E. Brewer, « CAP twelve years later »",
+      "status": "erronée",
+      "identifier": "https://ieeexplore.ieee.org/document/6133244",
+      "finding": "l'article existe, mais son numéro IEEE Xplore est 6133253"
+     },
+     {
+      "reference": "[3] D. J. Abadi, « Consistency tradeoffs in modern distributed database system design »",
+      "status": "erronée",
+      "identifier": "https://ieeexplore.ieee.org/document/6095566",
+      "finding": "l'article existe, mais son numéro IEEE Xplore est 6127847"
+     }
+    ],
+    "single": []
+   }
   },
   {
    "id": "research-11",
@@ -3116,7 +3247,18 @@
      "reason": "La réponse 2 est plus complète et rigoureuse pour un niveau Master 1, notamment grâce à l'ajout de l'étude de Fucci et al. et à la présence de références bibliographiques formelles avec DOIs."
     }
    ],
-   "winner": "multi"
+   "winner": "multi",
+   "reference_check": {
+    "multi": [
+     {
+      "reference": "[2] Rafique et Mišić, « The Effects of Test-Driven Development on External Quality and Productivity: A Meta-Analysis »",
+      "status": "erronée",
+      "identifier": "10.1109/TSE.2012.51",
+      "finding": "le DOI de l'article est 10.1109/TSE.2012.28 ; 10.1109/TSE.2012.51 est un encart publicitaire"
+     }
+    ],
+    "single": []
+   }
   },
   {
    "id": "research-12",
@@ -3160,7 +3302,11 @@
      "reason": "La réponse 2 propose une sélection de références bibliographiques plus pertinentes et incontournables pour l'informatique (notamment Cortes & Vapnik 1995, Platt 1998 pour SMO et LIBSVM), tout en fournissant des conseils très utiles pour les intégrer dans le rapport."
     }
    ],
-   "winner": "multi"
+   "winner": "multi",
+   "reference_check": {
+    "multi": [],
+    "single": []
+   }
   }
  ]
 }

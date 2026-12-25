@@ -148,7 +148,28 @@ def answers_section(data: dict) -> str:
     for agent in AGENTS:
         group = Counter(r["winner"] for r in rows if r["agent"] == agent)
         lines.append(f"| {agent} | {group['multi']} | {group['single']} | {group['tie']} |")
+    if "reference_check" in data:
+        lines += ["", *references_table(data)]
     return "\n".join(lines)
+
+
+def references_table(data: dict) -> list[str]:
+    """Références fausses relevées à la main dans les réponses aux demandes « research »."""
+    checks = [r["reference_check"] for r in data["rows"] if "reference_check" in r]
+    lines = [
+        f"Références citées dans les {len(checks)} réponses « research », contrôlées le "
+        f"{data['reference_check']['date']} avec arXiv, Crossref et les adresses données :",
+        "",
+        "| Système | Réponses touchées | Article introuvable | Référence erronée | Lien mort |",
+        "|---|---|---|---|---|",
+    ]
+    for name, key in [("Multi-agents", "multi"), ("Prompt unique", "single")]:
+        found = Counter(problem["status"] for check in checks for problem in check[key])
+        lines.append(
+            f"| {name} | {sum(bool(check[key]) for check in checks)}/{len(checks)} "
+            f"| {found['introuvable']} | {found['erronée']} | {found['lien mort']} |"
+        )
+    return lines
 
 
 SECTIONS = [
