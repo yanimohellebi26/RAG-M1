@@ -9,7 +9,8 @@ DOSSIER est le dossier `evaluation` d'un clone de RAG-Master1, qui publie le cor
 
 `answers` reprend là où il s'est arrêté. `--lexical` remplace les modèles BGE par un sac
 de mots : il sert à essayer le script sans torch, et ses résultats, écrits à part, ne
-mesurent pas le système.
+mesurent pas le système. `--models-url` appelle les modèles servis par une machine à GPU
+(`evaluation.serve_models`) : la clé du LLM reste sur la machine qui lance l'évaluation.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from contextvars import ContextVar
 from pathlib import Path
 from typing import Any
 
+import httpx
 import structlog
 from qdrant_client import QdrantClient
 
@@ -151,6 +153,33 @@ def use_lexical_models() -> None:
     reranker._reranker = Reranker()
 
 
+def use_remote_models(url: str) -> None:
+    """Appelle les modèles BGE servis par `evaluation.serve_models` sur une autre machine."""
+
+    def post(path: str, payload: list) -> list:
+        response = httpx.post(f"{url.rstrip('/')}/{path}", json=payload, timeout=600)
+        response.raise_for_status()
+        return response.json()
+
+    class Vectors(list):
+        def tolist(self) -> list:
+            return list(self)
+
+    class Encoder:
+        def encode(self, texts: list[str], **_options: Any) -> Vectors:
+            vectors = Vectors()
+            for start in range(0, len(texts), 256):
+                vectors += [Vectors(v) for v in post("encode", texts[start : start + 256])]
+            return vectors
+
+    class Reranker:
+        def predict(self, pairs: list[tuple[str, str]]) -> list[float]:
+            return post("predict", pairs)
+
+    embeddings._model = Encoder()
+    reranker._reranker = Reranker()
+
+
 def index_corpus(corpus: Path) -> dict:
     vectorstore._client = QdrantClient(":memory:")
     stats = run_indexation(corpus / "corpus")
@@ -235,6 +264,10 @@ async def run_routing(args: argparse.Namespace, results_dir: Path) -> None:
             "wording": item["wording"],
             "llm": decision["primary_agent"],
             "llm_course": decision["course_filter"],
+            "llm_doc_type": decision["doc_type_filter"],
+            "applied_doc_type": orchestrator._requested_doc_type(
+                item["request"], decision["doc_type_filter"]
+            ),
             "supporting": decision["supporting_agents"],
             "keywords": keyword_agent(item["request"]),
             "seconds": round(seconds, 3),
@@ -368,6 +401,7 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="essai : N requêtes par agent, ou N questions")
     parser.add_argument("--judge", help=f"modèle du juge (Vertex : {VERTEX_JUDGE})")
     parser.add_argument("--lexical", action="store_true", help="essai sans torch ni modèles BGE")
+    parser.add_argument("--models-url", help="modèles BGE servis par evaluation.serve_models")
     args = parser.parse_args()
     if args.step != "routing" and not args.corpus:
         parser.error("--corpus est nécessaire pour cette étape")
@@ -378,6 +412,8 @@ def main() -> None:
     results_dir = HERE / "trial" if trial else RESULTS_DIR
     if args.lexical:
         use_lexical_models()
+    elif args.models_url:
+        use_remote_models(args.models_url)
 
     if args.step == "retrieval":
         run_retrieval(args, results_dir)

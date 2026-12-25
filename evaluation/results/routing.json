@@ -1,7 +1,7 @@
 {
  "model": "vertex/gemini-3.5-flash",
  "calls": 72,
- "tokens": 65651,
+ "tokens": 65610,
  "rows": [
   {
    "id": "rag-01",
@@ -10,9 +10,11 @@
    "wording": "direct",
    "llm": "rag",
    "llm_course": "ALGO",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [],
    "keywords": "rag",
-   "seconds": 1.03
+   "seconds": 1.327
   },
   {
    "id": "rag-02",
@@ -20,10 +22,12 @@
    "expected_course": "SGD",
    "wording": "direct",
    "llm": "rag",
-   "llm_course": "SGD",
+   "llm_course": null,
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [],
    "keywords": "rag",
-   "seconds": 1.311
+   "seconds": 1.051
   },
   {
    "id": "rag-03",
@@ -32,9 +36,11 @@
    "wording": "direct",
    "llm": "rag",
    "llm_course": "SD",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [],
    "keywords": "rag",
-   "seconds": 0.811
+   "seconds": 1.217
   },
   {
    "id": "rag-04",
@@ -43,9 +49,11 @@
    "wording": "direct",
    "llm": "rag",
    "llm_course": "CLOUD",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [],
    "keywords": "rag",
-   "seconds": 2.061
+   "seconds": 1.249
   },
   {
    "id": "rag-05",
@@ -54,9 +62,11 @@
    "wording": "direct",
    "llm": "rag",
    "llm_course": "LOG",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [],
    "keywords": "rag",
-   "seconds": 1.726
+   "seconds": 1.156
   },
   {
    "id": "rag-06",
@@ -65,9 +75,11 @@
    "wording": "direct",
    "llm": "rag",
    "llm_course": "IA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [],
    "keywords": "rag",
-   "seconds": 1.255
+   "seconds": 0.839
   },
   {
    "id": "rag-07",
@@ -76,11 +88,13 @@
    "wording": "indirect",
    "llm": "rag",
    "llm_course": "ALGO",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "exercises"
    ],
    "keywords": "rag",
-   "seconds": 1.326
+   "seconds": 1.292
   },
   {
    "id": "rag-08",
@@ -89,11 +103,13 @@
    "wording": "indirect",
    "llm": "rag",
    "llm_course": "LOG",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "research"
    ],
    "keywords": "rag",
-   "seconds": 2.023
+   "seconds": 1.267
   },
   {
    "id": "rag-09",
@@ -102,9 +118,11 @@
    "wording": "indirect",
    "llm": "rag",
    "llm_course": "GL",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [],
    "keywords": "rag",
-   "seconds": 1.118
+   "seconds": 1.152
   },
   {
    "id": "rag-10",
@@ -113,9 +131,11 @@
    "wording": "indirect",
    "llm": "rag",
    "llm_course": "AVD",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [],
    "keywords": "rag",
-   "seconds": 1.584
+   "seconds": 0.725
   },
   {
    "id": "rag-11",
@@ -124,9 +144,11 @@
    "wording": "indirect",
    "llm": "rag",
    "llm_course": "SD",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [],
    "keywords": "rag",
-   "seconds": 0.96
+   "seconds": 1.174
   },
   {
    "id": "rag-12",
@@ -135,9 +157,11 @@
    "wording": "indirect",
    "llm": "rag",
    "llm_course": "CLOUD",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [],
    "keywords": "rag",
-   "seconds": 1.53
+   "seconds": 1.095
   },
   {
    "id": "notes-01",
@@ -146,11 +170,13 @@
    "wording": "direct",
    "llm": "notes",
    "llm_course": "LOG",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "notes",
-   "seconds": 1.382
+   "seconds": 1.139
   },
   {
    "id": "notes-02",
@@ -159,11 +185,13 @@
    "wording": "direct",
    "llm": "notes",
    "llm_course": "CLOUD",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.109
+   "seconds": 2.622
   },
   {
    "id": "notes-03",
@@ -172,11 +200,13 @@
    "wording": "direct",
    "llm": "notes",
    "llm_course": "IA",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "notes",
-   "seconds": 1.224
+   "seconds": 1.022
   },
   {
    "id": "notes-04",
@@ -185,11 +215,13 @@
    "wording": "direct",
    "llm": "notes",
    "llm_course": "GL",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "notes",
-   "seconds": 1.066
+   "seconds": 0.968
   },
   {
    "id": "notes-05",
@@ -198,11 +230,13 @@
    "wording": "direct",
    "llm": "notes",
    "llm_course": "SD",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "notes",
-   "seconds": 0.814
+   "seconds": 0.906
   },
   {
    "id": "notes-06",
@@ -211,11 +245,13 @@
    "wording": "direct",
    "llm": "notes",
    "llm_course": null,
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "notes",
-   "seconds": 1.188
+   "seconds": 1.248
   },
   {
    "id": "notes-07",
@@ -224,11 +260,13 @@
    "wording": "indirect",
    "llm": "notes",
    "llm_course": "ALGO",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.468
+   "seconds": 1.115
   },
   {
    "id": "notes-08",
@@ -237,11 +275,13 @@
    "wording": "indirect",
    "llm": "notes",
    "llm_course": "SGBDG",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.033
+   "seconds": 1.06
   },
   {
    "id": "notes-09",
@@ -250,11 +290,13 @@
    "wording": "indirect",
    "llm": "notes",
    "llm_course": "AVD",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.728
+   "seconds": 0.847
   },
   {
    "id": "notes-10",
@@ -263,11 +305,13 @@
    "wording": "indirect",
    "llm": "notes",
    "llm_course": null,
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.354
+   "seconds": 1.258
   },
   {
    "id": "notes-11",
@@ -276,11 +320,13 @@
    "wording": "indirect",
    "llm": "notes",
    "llm_course": "GL",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "notes",
-   "seconds": 1.375
+   "seconds": 1.256
   },
   {
    "id": "notes-12",
@@ -289,11 +335,13 @@
    "wording": "indirect",
    "llm": "notes",
    "llm_course": "CWA",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.283
+   "seconds": 1.098
   },
   {
    "id": "exercises-01",
@@ -302,11 +350,13 @@
    "wording": "direct",
    "llm": "exercises",
    "llm_course": "ALGO",
+   "llm_doc_type": "td",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "exercises",
-   "seconds": 1.373
+   "seconds": 1.003
   },
   {
    "id": "exercises-02",
@@ -315,11 +365,11 @@
    "wording": "direct",
    "llm": "exercises",
    "llm_course": null,
-   "supporting": [
-    "rag"
-   ],
+   "llm_doc_type": null,
+   "applied_doc_type": null,
+   "supporting": [],
    "keywords": "exercises",
-   "seconds": 1.822
+   "seconds": 0.66
   },
   {
    "id": "exercises-03",
@@ -328,11 +378,13 @@
    "wording": "direct",
    "llm": "exercises",
    "llm_course": "ALGO",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "exercises",
-   "seconds": 1.281
+   "seconds": 1.018
   },
   {
    "id": "exercises-04",
@@ -341,12 +393,14 @@
    "wording": "direct",
    "llm": "exercises",
    "llm_course": "LOG",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag",
     "memory"
    ],
    "keywords": "exercises",
-   "seconds": 0.873
+   "seconds": 1.065
   },
   {
    "id": "exercises-05",
@@ -355,11 +409,13 @@
    "wording": "direct",
    "llm": "exercises",
    "llm_course": "ALGO",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "exercises",
-   "seconds": 0.771
+   "seconds": 1.087
   },
   {
    "id": "exercises-06",
@@ -368,11 +424,13 @@
    "wording": "direct",
    "llm": "exercises",
    "llm_course": null,
+   "llm_doc_type": "exam",
+   "applied_doc_type": "exam",
    "supporting": [
     "rag"
    ],
    "keywords": "exercises",
-   "seconds": 1.443
+   "seconds": 0.908
   },
   {
    "id": "exercises-07",
@@ -381,11 +439,13 @@
    "wording": "indirect",
    "llm": "exercises",
    "llm_course": "ALGO",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 2.169
+   "seconds": 0.842
   },
   {
    "id": "exercises-08",
@@ -394,11 +454,13 @@
    "wording": "indirect",
    "llm": "exercises",
    "llm_course": "CLOUD",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.291
+   "seconds": 1.265
   },
   {
    "id": "exercises-09",
@@ -407,11 +469,13 @@
    "wording": "indirect",
    "llm": "exercises",
    "llm_course": "LOG",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.343
+   "seconds": 1.002
   },
   {
    "id": "exercises-10",
@@ -420,11 +484,13 @@
    "wording": "indirect",
    "llm": "exercises",
    "llm_course": "SD",
+   "llm_doc_type": "td",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.31
+   "seconds": 1.045
   },
   {
    "id": "exercises-11",
@@ -433,11 +499,13 @@
    "wording": "indirect",
    "llm": "exercises",
    "llm_course": "ALGO",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.364
+   "seconds": 0.825
   },
   {
    "id": "exercises-12",
@@ -446,12 +514,13 @@
    "wording": "indirect",
    "llm": "exercises",
    "llm_course": "SD",
+   "llm_doc_type": "exam",
+   "applied_doc_type": "exam",
    "supporting": [
-    "rag",
-    "memory"
+    "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.19
+   "seconds": 0.907
   },
   {
    "id": "memory-01",
@@ -460,11 +529,13 @@
    "wording": "direct",
    "llm": "memory",
    "llm_course": "IA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "memory",
-   "seconds": 1.287
+   "seconds": 1.006
   },
   {
    "id": "memory-02",
@@ -473,11 +544,13 @@
    "wording": "direct",
    "llm": "memory",
    "llm_course": "CLOUD",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "memory",
-   "seconds": 1.092
+   "seconds": 1.141
   },
   {
    "id": "memory-03",
@@ -486,12 +559,14 @@
    "wording": "direct",
    "llm": "memory",
    "llm_course": "GL",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "exercises",
     "rag"
    ],
    "keywords": "memory",
-   "seconds": 1.328
+   "seconds": 0.853
   },
   {
    "id": "memory-04",
@@ -500,11 +575,13 @@
    "wording": "direct",
    "llm": "memory",
    "llm_course": "LOG",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "memory",
-   "seconds": 1.043
+   "seconds": 0.904
   },
   {
    "id": "memory-05",
@@ -513,11 +590,13 @@
    "wording": "direct",
    "llm": "memory",
    "llm_course": "SGD",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "memory",
-   "seconds": 1.311
+   "seconds": 1.664
   },
   {
    "id": "memory-06",
@@ -526,11 +605,13 @@
    "wording": "direct",
    "llm": "memory",
    "llm_course": "SD",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "notes"
    ],
    "keywords": "memory",
-   "seconds": 1.296
+   "seconds": 0.899
   },
   {
    "id": "memory-07",
@@ -539,11 +620,13 @@
    "wording": "indirect",
    "llm": "memory",
    "llm_course": "LOG",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.136
+   "seconds": 1.373
   },
   {
    "id": "memory-08",
@@ -552,11 +635,13 @@
    "wording": "indirect",
    "llm": "memory",
    "llm_course": "ALGO",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.175
+   "seconds": 1.168
   },
   {
    "id": "memory-09",
@@ -565,11 +650,13 @@
    "wording": "indirect",
    "llm": "memory",
    "llm_course": "CLOUD",
+   "llm_doc_type": "cm",
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.43
+   "seconds": 1.037
   },
   {
    "id": "memory-10",
@@ -578,11 +665,13 @@
    "wording": "indirect",
    "llm": "memory",
    "llm_course": "AVD",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.221
+   "seconds": 1.077
   },
   {
    "id": "memory-11",
@@ -591,11 +680,13 @@
    "wording": "indirect",
    "llm": "memory",
    "llm_course": "IA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.319
+   "seconds": 1.24
   },
   {
    "id": "memory-12",
@@ -604,12 +695,14 @@
    "wording": "indirect",
    "llm": "memory",
    "llm_course": "SGD",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "exercises",
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.409
+   "seconds": 1.265
   },
   {
    "id": "web-01",
@@ -618,11 +711,13 @@
    "wording": "direct",
    "llm": "web",
    "llm_course": "CWA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "exercises"
    ],
    "keywords": "web",
-   "seconds": 1.398
+   "seconds": 0.733
   },
   {
    "id": "web-02",
@@ -631,11 +726,13 @@
    "wording": "direct",
    "llm": "web",
    "llm_course": "CWA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "web",
-   "seconds": 1.469
+   "seconds": 0.864
   },
   {
    "id": "web-03",
@@ -644,11 +741,13 @@
    "wording": "direct",
    "llm": "web",
    "llm_course": "CWA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "web",
-   "seconds": 1.24
+   "seconds": 1.432
   },
   {
    "id": "web-04",
@@ -657,11 +756,13 @@
    "wording": "direct",
    "llm": "web",
    "llm_course": "CWA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "exercises"
    ],
    "keywords": "web",
-   "seconds": 6.348
+   "seconds": 1.461
   },
   {
    "id": "web-05",
@@ -670,9 +771,11 @@
    "wording": "direct",
    "llm": "web",
    "llm_course": null,
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [],
    "keywords": "rag",
-   "seconds": 1.067
+   "seconds": 0.757
   },
   {
    "id": "web-06",
@@ -681,11 +784,13 @@
    "wording": "direct",
    "llm": "web",
    "llm_course": "CWA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "web",
-   "seconds": 1.339
+   "seconds": 1.317
   },
   {
    "id": "web-07",
@@ -694,11 +799,13 @@
    "wording": "indirect",
    "llm": "web",
    "llm_course": "CWA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "exercises"
    ],
    "keywords": "rag",
-   "seconds": 5.84
+   "seconds": 8.639
   },
   {
    "id": "web-08",
@@ -707,11 +814,11 @@
    "wording": "indirect",
    "llm": "web",
    "llm_course": "CWA",
-   "supporting": [
-    "exercises"
-   ],
+   "llm_doc_type": null,
+   "applied_doc_type": null,
+   "supporting": [],
    "keywords": "rag",
-   "seconds": 12.106
+   "seconds": 1.217
   },
   {
    "id": "web-09",
@@ -720,11 +827,13 @@
    "wording": "indirect",
    "llm": "web",
    "llm_course": "CWA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "exercises"
    ],
    "keywords": "rag",
-   "seconds": 1.502
+   "seconds": 1.182
   },
   {
    "id": "web-10",
@@ -733,9 +842,11 @@
    "wording": "indirect",
    "llm": "web",
    "llm_course": "CWA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [],
    "keywords": "rag",
-   "seconds": 1.253
+   "seconds": 1.2
   },
   {
    "id": "web-11",
@@ -744,11 +855,13 @@
    "wording": "indirect",
    "llm": "web",
    "llm_course": "CWA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.425
+   "seconds": 0.847
   },
   {
    "id": "web-12",
@@ -757,12 +870,14 @@
    "wording": "indirect",
    "llm": "web",
    "llm_course": "ALGO",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag",
     "exercises"
    ],
    "keywords": "rag",
-   "seconds": 1.26
+   "seconds": 1.321
   },
   {
    "id": "research-01",
@@ -771,11 +886,13 @@
    "wording": "direct",
    "llm": "research",
    "llm_course": "IA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "research",
-   "seconds": 1.092
+   "seconds": 0.951
   },
   {
    "id": "research-02",
@@ -784,11 +901,13 @@
    "wording": "direct",
    "llm": "research",
    "llm_course": "SD",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "research",
-   "seconds": 1.369
+   "seconds": 1.204
   },
   {
    "id": "research-03",
@@ -797,11 +916,13 @@
    "wording": "direct",
    "llm": "research",
    "llm_course": "SGBDG",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "research",
-   "seconds": 0.92
+   "seconds": 0.869
   },
   {
    "id": "research-04",
@@ -810,11 +931,13 @@
    "wording": "direct",
    "llm": "research",
    "llm_course": "ALGO",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "research",
-   "seconds": 1.301
+   "seconds": 5.441
   },
   {
    "id": "research-05",
@@ -823,11 +946,13 @@
    "wording": "direct",
    "llm": "research",
    "llm_course": "SD",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "research",
-   "seconds": 1.032
+   "seconds": 1.397
   },
   {
    "id": "research-06",
@@ -836,11 +961,13 @@
    "wording": "direct",
    "llm": "research",
    "llm_course": "CLOUD",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.461
+   "seconds": 1.232
   },
   {
    "id": "research-07",
@@ -849,11 +976,13 @@
    "wording": "indirect",
    "llm": "research",
    "llm_course": "ALGO",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.648
+   "seconds": 0.899
   },
   {
    "id": "research-08",
@@ -862,11 +991,13 @@
    "wording": "indirect",
    "llm": "research",
    "llm_course": "SGBDG",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.678
+   "seconds": 1.294
   },
   {
    "id": "research-09",
@@ -875,11 +1006,13 @@
    "wording": "indirect",
    "llm": "research",
    "llm_course": "LOG",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 8.66
+   "seconds": 1.177
   },
   {
    "id": "research-10",
@@ -888,11 +1021,13 @@
    "wording": "indirect",
    "llm": "research",
    "llm_course": "SD",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.526
+   "seconds": 1.32
   },
   {
    "id": "research-11",
@@ -901,11 +1036,13 @@
    "wording": "indirect",
    "llm": "research",
    "llm_course": "GL",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 0.983
+   "seconds": 1.108
   },
   {
    "id": "research-12",
@@ -914,11 +1051,13 @@
    "wording": "indirect",
    "llm": "research",
    "llm_course": "IA",
+   "llm_doc_type": null,
+   "applied_doc_type": null,
    "supporting": [
     "rag"
    ],
    "keywords": "rag",
-   "seconds": 1.316
+   "seconds": 0.959
   }
  ]
 }

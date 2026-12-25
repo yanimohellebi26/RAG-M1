@@ -47,6 +47,24 @@ def test_classify_other():
     assert classify_document("guide_rapport.pdf") == "other"
 
 
+@pytest.mark.parametrize(
+    "name",
+    ["boite_a_moustaches.txt", "table_de_hachage.txt", "correlation_statistiques.txt",
+     "regle_de_resolution.txt", "parcours_en_largeur.pdf", "http.txt", "examples.py"],
+)
+def test_classify_ignores_abbreviations_inside_words(name):
+    assert classify_document(name) == "other"
+
+
+@pytest.mark.parametrize(
+    ("name", "doc_type"),
+    [("CoursAlgo.pdf", "cm"), ("TDAngular.pdf", "td"), ("TDs_2024.pdf", "td"),
+     ("projet/TP2/Main.java", "tp"), ("CC 2024.pdf", "exam"), ("Chapitre3.pdf", "cm")],
+)
+def test_classify_splits_joined_words(name, doc_type):
+    assert classify_document(name) == doc_type
+
+
 # ── Tests split_text ──
 
 def test_split_text_short():

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import re
 import tempfile
 import zipfile
 from pathlib import Path
@@ -138,21 +139,28 @@ class DocumentRecord:
         }
 
 
+# Le premier motif trouvé l'emporte. Un mot s'arrête aux chiffres et aux « _ » : « CM1 » est un
+# cours, mais « moustaches » (ch), « correlation » (cor) et « resolution » ne disent rien du type.
+DOC_TYPE_PATTERNS = [
+    (doc_type, re.compile(rf"(?<![^\W\d_])(?:{words})(?![^\W\d_])"))
+    for doc_type, words in [
+        ("correction", r"\w*(?:corrig|correction)\w*|solutions?|cor"),
+        ("exam", r"exams?|examens?|annales?|ct|cc"),
+        ("cm", r"cms?|cours|ch|chap|chapitres?|lectures?"),
+        ("td", r"tds?"),
+        ("tp", r"tps?"),
+        ("project", r"projets?|sujets?"),
+    ]
+]
+
+
 def classify_document(filename: str) -> str:
     """Classifie un document selon son nom de fichier."""
-    name = filename.lower()
-    if any(x in name for x in ["corrig", "correction", "solution", "cor"]):
-        return "correction"
-    if any(x in name for x in ["examen", "exam", "ct_", "ct ", "annale", "cc_"]):
-        return "exam"
-    if "cm" in name or "cours" in name or "ch" in name or "lecture" in name:
-        return "cm"
-    if "td" in name:
-        return "td"
-    if "tp" in name:
-        return "tp"
-    if "projet" in name or "sujet" in name:
-        return "project"
+    # « CoursAlgo » et « TDAngular » comptent deux mots
+    name = re.sub(r"(?<=[a-zé])(?=[A-Z])|(?<=[A-Z]{2})(?=[A-Z][a-z]{2})", "_", filename).lower()
+    for doc_type, pattern in DOC_TYPE_PATTERNS:
+        if pattern.search(name):
+            return doc_type
     return "other"
 
 

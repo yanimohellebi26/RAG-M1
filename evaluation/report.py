@@ -73,6 +73,7 @@ def routing_section(data: dict) -> str:
         f"Filtre matière : {course_ok}/{total} corrects, {course_wrong} vers une autre matière, "
         f"{total - course_ok - course_wrong} sans filtre.",
         "",
+        *doc_type_lines(rows),
         "Matrice de confusion du LLM (lignes : agent attendu ; colonnes : agent choisi) :",
         "",
         "| | " + " | ".join(AGENTS) + " |",
@@ -81,6 +82,18 @@ def routing_section(data: dict) -> str:
     for agent, counts in zip(AGENTS, confusion_matrix(expected, [r["llm"] for r in rows]), strict=True):
         lines.append(f"| **{agent}** | " + " | ".join(str(c) if c else "·" for c in counts) + " |")
     return "\n".join(lines)
+
+
+def doc_type_lines(rows: list[dict]) -> list[str]:
+    if not all("applied_doc_type" in r for r in rows):
+        return []
+    guessed = sum(r["llm_doc_type"] is not None for r in rows)
+    applied = sum(r["applied_doc_type"] is not None for r in rows)
+    return [
+        f"Filtre de type : proposé par le LLM pour {guessed} requêtes sur {len(rows)}, appliqué "
+        f"à la recherche pour {applied} (il faut que la question nomme ce type).",
+        "",
+    ]
 
 
 def retrieval_section(data: dict) -> str:
