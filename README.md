@@ -79,8 +79,9 @@ flowchart TD
    retrieval encode la question (`bge-m3`), récupère 20 candidats dans Qdrant (filtrés par matière
    et type de document) et garde les 5 meilleurs après re-ranking. Un filtre choisi par
    l'utilisateur prime sur celui du routeur. Le type de document proposé par le routeur ne sert que
-   si la question le nomme (« le TD », « les annales ») ; si un filtre deviné ne laisse aucun
-   extrait, la recherche est refaite sans lui.
+   si la question demande ces documents (« le TD », « les annales ») ; « un exercice niveau examen »
+   ou « mon projet » ne suffisent pas. Si un filtre deviné ne laisse aucun extrait, la recherche est
+   refaite sans lui.
 3. **Agents** — l'agent principal répond avec ce contexte ; les agents de support éventuels aussi.
    Un agent imposé (`--agent`, champ `agent` de l'API) saute le routage mais reçoit les mêmes
    extraits de cours.
@@ -398,7 +399,7 @@ pour la recherche documentaire, mais ils y citent des articles qui n'existent pa
 
 #### Routage
 
-Modèle : `vertex/gemini-3.5-flash`, température 0. 72 requêtes étiquetées, 12 par agent (72 appels, 65610 tokens ; 1.1 s par décision en médiane).
+Modèle : `vertex/gemini-3.5-flash`, température 0. 72 requêtes étiquetées, 12 par agent (90 appels, 81866 tokens ; 1.2 s par décision en médiane).
 
 | Routeur | Bon agent principal | IC à 95 % |
 |---|---|---|
@@ -411,9 +412,16 @@ Modèle : `vertex/gemini-3.5-flash`, température 0. 72 requêtes étiquetées, 
 | directe (« fais une fiche ») | 36/36 | 33/36 |
 | indirecte (« une page à relire ») | 36/36 | 7/36 |
 
-Filtre matière : 63/72 corrects, 3 vers une autre matière, 6 sans filtre.
+Filtre matière : 64/72 corrects, 4 vers une autre matière, 4 sans filtre.
 
-Filtre de type : proposé par le LLM pour 26 requêtes sur 72, appliqué à la recherche pour 2 (il faut que la question nomme ce type).
+Filtre de type : proposé par le LLM pour 28 requêtes sur 72, appliqué à la recherche pour 0 (il faut que la question demande ces documents).
+
+18 autres demandes, écrites pour ce filtre :
+
+| Demande | Type proposé par le LLM | Type appliqué |
+|---|---|---|
+| vise un type de document (« le corrigé du TD ») : bon type | 9/9 | 9/9 |
+| n'en vise pas (« réviser mon partiel ») : filtre à tort | 6/9 | 0/9 |
 
 Matrice de confusion du LLM (lignes : agent attendu ; colonnes : agent choisi) :
 
@@ -485,10 +493,16 @@ Références citées dans les 12 réponses « research », contrôlées le 25 d�
   le réserve aux demandes explicites. En rejouant le routage, c'est le cas de 27 requêtes sur 72,
   dont 8 des 12 questions de cours. Or ce type est déduit du nom du fichier : 71 des 82 articles
   étaient classés `other`, donc cachés par le filtre. Le prompt unique, sans filtre, n'est pas touché.
-  Le défaut est corrigé depuis : le filtre ne sert plus que pour les 2 requêtes qui parlent d'un
-  examen ou d'un partiel, et le nom du fichier n'est plus mal lu (« moustaches » passait pour un cours
-  à cause de « ch »). Le routage a été remesuré après la correction ; la comparaison des réponses ne l'a
-  pas été, et ses chiffres sont ceux d'avant.
+  Le défaut est corrigé depuis, en deux fois. Le 25 décembre, le filtre n'a plus servi que si la
+  question nommait le type : il restait 2 requêtes, « un exercice niveau examen » et « au partiel »,
+  qui ne demandent pourtant pas d'annales. Le 26, la règle exige que ces documents soient demandés :
+  plus aucune des 72 requêtes n'est filtrée. Le nom du fichier n'est plus mal lu non plus
+  (« moustaches » passait pour un cours à cause de « ch »). Les 18 demandes ajoutées pour ce filtre ont
+  été écrites en même temps que la règle : elles vérifient qu'elle fait ce qui est prévu, elles
+  n'estiment pas son taux d'erreur. Le routage a été remesuré ; la comparaison des réponses ne l'a pas
+  été, et ses chiffres sont ceux d'avant la correction.
+- Le filtre de matière deviné par le routeur, lui, reste appliqué. Quand il se trompe de matière, le bon
+  article est caché, sauf si la recherche ne rend rien.
 - Le juge est un LLM (Gemini), de la même famille que celui qui répond. Il ne remplace pas des
   étudiants, et personne n'a relu ses verdicts un par un.
 - Les latences sont indicatives : bge-m3 et le re-ranker tournaient sur un GPU distant partagé avec
