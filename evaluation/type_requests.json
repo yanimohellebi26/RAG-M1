@@ -1,0 +1,92 @@
+[
+ {
+  "id": "type-01",
+  "doc_type": "cm",
+  "request": "Dans le CM 3 d'algorithmique, comment est présenté le tri par tas ?"
+ },
+ {
+  "id": "type-02",
+  "doc_type": "cm",
+  "request": "Retrouve la diapo du cours magistral sur les sept couches OSI"
+ },
+ {
+  "id": "type-03",
+  "doc_type": "td",
+  "request": "Explique-moi l'exercice 2 du TD sur la normalisation"
+ },
+ {
+  "id": "type-04",
+  "doc_type": "td",
+  "request": "Quelles questions sont posées dans le TD de Prolog sur les listes ?"
+ },
+ {
+  "id": "type-05",
+  "doc_type": "tp",
+  "request": "Que faut-il rendre pour le TP MapReduce ?"
+ },
+ {
+  "id": "type-06",
+  "doc_type": "exam",
+  "request": "Quels sujets reviennent dans les annales de systèmes distribués ?"
+ },
+ {
+  "id": "type-07",
+  "doc_type": "exam",
+  "request": "Montre-moi le sujet d'examen de 2024 en logique"
+ },
+ {
+  "id": "type-08",
+  "doc_type": "correction",
+  "request": "Donne-moi le corrigé du TD sur les arbres binaires"
+ },
+ {
+  "id": "type-09",
+  "doc_type": "project",
+  "request": "Que demande l'énoncé du projet de conception web ?"
+ },
+ {
+  "id": "type-10",
+  "doc_type": null,
+  "request": "Je passe l'examen de réseaux lundi, explique-moi TCP"
+ },
+ {
+  "id": "type-11",
+  "doc_type": null,
+  "request": "Fais-moi une fiche sur l'ACP pour réviser mon partiel"
+ },
+ {
+  "id": "type-12",
+  "doc_type": null,
+  "request": "Donne-moi une question difficile, du niveau de l'examen, sur les SVM"
+ },
+ {
+  "id": "type-13",
+  "doc_type": null,
+  "request": "Lance un quiz sur Scrum avant mon contrôle de demain"
+ },
+ {
+  "id": "type-14",
+  "doc_type": null,
+  "request": "Explique la correction d'un algorithme par un invariant de boucle"
+ },
+ {
+  "id": "type-15",
+  "doc_type": null,
+  "request": "Fais la correction de mon code Prolog : membre(X, [X|_])."
+ },
+ {
+  "id": "type-16",
+  "doc_type": null,
+  "request": "Comment organiser un projet Angular en modules ?"
+ },
+ {
+  "id": "type-17",
+  "doc_type": null,
+  "request": "Dans mon projet, faut-il choisir Neo4j ou MongoDB ?"
+ },
+ {
+  "id": "type-18",
+  "doc_type": null,
+  "request": "Explique-moi le cours sur les horloges de Lamport"
+ }
+]

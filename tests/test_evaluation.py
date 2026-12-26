@@ -12,7 +12,7 @@ import pytest
 pytest.importorskip("evaluation")
 
 from evaluation import metrics, run, serve_models  # noqa: E402
-from rag_m1.agents.orchestrator import COURSE_CODES  # noqa: E402
+from rag_m1.agents.orchestrator import COURSE_CODES, DOC_TYPE_WORDS  # noqa: E402
 from rag_m1.ingestion import embeddings, vectorstore  # noqa: E402
 from rag_m1.retrieval import reranker  # noqa: E402
 
@@ -25,6 +25,12 @@ def test_requests_are_balanced_and_valid():
     assert len(set(Counter(r["agent"] for r in requests).values())) == 1
     assert {r["course"] for r in requests} <= COURSE_CODES
     assert {r["wording"] for r in requests} == {"direct", "indirect"}
+
+
+def test_type_requests_are_valid():
+    items = json.loads(run.TYPE_REQUESTS_FILE.read_text(encoding="utf-8"))
+    assert len({i["id"] for i in items}) == len({i["request"] for i in items}) == len(items)
+    assert {i["doc_type"] for i in items} == set(DOC_TYPE_WORDS) | {None}
 
 
 @pytest.mark.parametrize(

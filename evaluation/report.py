@@ -73,7 +73,7 @@ def routing_section(data: dict) -> str:
         f"Filtre matière : {course_ok}/{total} corrects, {course_wrong} vers une autre matière, "
         f"{total - course_ok - course_wrong} sans filtre.",
         "",
-        *doc_type_lines(rows),
+        *doc_type_lines(rows, data.get("type_rows", [])),
         "Matrice de confusion du LLM (lignes : agent attendu ; colonnes : agent choisi) :",
         "",
         "| | " + " | ".join(AGENTS) + " |",
@@ -84,16 +84,36 @@ def routing_section(data: dict) -> str:
     return "\n".join(lines)
 
 
-def doc_type_lines(rows: list[dict]) -> list[str]:
+def doc_type_lines(rows: list[dict], type_rows: list[dict]) -> list[str]:
     if not all("applied_doc_type" in r for r in rows):
         return []
     guessed = sum(r["llm_doc_type"] is not None for r in rows)
     applied = sum(r["applied_doc_type"] is not None for r in rows)
-    return [
+    lines = [
         f"Filtre de type : proposé par le LLM pour {guessed} requêtes sur {len(rows)}, appliqué "
-        f"à la recherche pour {applied} (il faut que la question nomme ce type).",
+        f"à la recherche pour {applied} (il faut que la question demande ces documents).",
         "",
     ]
+    if type_rows:
+        lines += [
+            f"{len(type_rows)} autres demandes, écrites pour ce filtre :",
+            "",
+            "| Demande | Type proposé par le LLM | Type appliqué |",
+            "|---|---|---|",
+        ]
+        asked = [r for r in type_rows if r["expected_doc_type"]]
+        others = [r for r in type_rows if not r["expected_doc_type"]]
+        for label, group in [
+            ("vise un type de document (« le corrigé du TD ») : bon type", asked),
+            ("n'en vise pas (« réviser mon partiel ») : filtre à tort", others),
+        ]:
+            cells = [
+                sum(r[key] is not None and r[key] == (r["expected_doc_type"] or r[key]) for r in group)
+                for key in ("llm_doc_type", "applied_doc_type")
+            ]
+            lines.append(f"| {label} | " + " | ".join(f"{c}/{len(group)}" for c in cells) + " |")
+        lines.append("")
+    return lines
 
 
 def retrieval_section(data: dict) -> str:

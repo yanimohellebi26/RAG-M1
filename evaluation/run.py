@@ -1,6 +1,6 @@
 """Lance l'évaluation et écrit les résultats bruts dans evaluation/results/.
 
-    python -m evaluation.run routing                      # LLM seul (72 appels)
+    python -m evaluation.run routing                      # LLM seul (90 appels)
     python -m evaluation.run retrieval --corpus DOSSIER   # bge-m3 et re-ranker, sans LLM
     python -m evaluation.run answers --corpus DOSSIER     # tout le système (~500 appels)
 
@@ -42,6 +42,7 @@ from rag_m1.retrieval import engine, reranker
 
 HERE = Path(__file__).resolve().parent
 REQUESTS_FILE = HERE / "requests.json"
+TYPE_REQUESTS_FILE = HERE / "type_requests.json"
 RESULTS_DIR = HERE / "results"
 
 PARALLEL_CALLS = 8
@@ -273,13 +274,28 @@ async def run_routing(args: argparse.Namespace, results_dir: Path) -> None:
             "seconds": round(seconds, 3),
         }
 
+    async def route_type(item: dict) -> dict:
+        async with slots:
+            decision = await orchestrator.route(item["request"])
+        guessed = decision["doc_type_filter"]
+        return {
+            "id": item["id"],
+            "expected_doc_type": item["doc_type"],
+            "llm_doc_type": guessed,
+            "applied_doc_type": orchestrator._requested_doc_type(item["request"], guessed),
+        }
+
     rows = await asyncio.gather(*(route(item) for item in load_requests(args.limit)))
+    # Demandes qui portent sur un type de document, ou qui en ont seulement l'air
+    type_items = json.loads(TYPE_REQUESTS_FILE.read_text(encoding="utf-8"))[: args.limit]
+    type_rows = await asyncio.gather(*(route_type(item) for item in type_items))
     await llm.close()
     save(results_dir / "routing.json", {
         "model": model_name(get_settings()),
         "calls": totals["calls"],
         "tokens": totals["tokens"],
         "rows": rows,
+        "type_rows": type_rows,
     })
 
 

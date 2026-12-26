@@ -26,14 +26,18 @@ logger = structlog.get_logger(__name__)
 COURSE_CODES = {course.code for course in get_all_courses()}
 DOC_TYPES = {"cm", "td", "tp", "exam", "correction", "project", "other"}
 
-# Façons de demander un type de document ; « other » ne se demande pas
+# Façons de demander un type de document ; « other » ne se demande pas. Parler d'un examen à venir,
+# de son projet ou de la correction de son code n'en est pas une : le cours resterait caché.
+_WORK = r"(?:tds?|tps?|exercices?|examens?|partiels?|contrôles?|annales?|sujets?)"
 DOC_TYPE_WORDS = {
     "cm": r"cm|cours magistra(?:l|ux)|diapos?|slides?",
     "td": r"tds?|travaux dirigés",
     "tp": r"tps?|travaux pratiques",
-    "exam": r"exam|examens?|annales?|partiels?|contrôles?",
-    "correction": r"corrigés?|corrections?",
-    "project": r"projets?",
+    "exam": r"annales?|(?:sujets?|énoncés?) (?:d['’]|de |du |de l['’])(?:examens?|partiels?|contrôles?)"
+    r"|(?:anciens?|derniers?|précédents?) (?:examens?|partiels?|contrôles?)"
+    r"|(?:examens?|partiels?) (?:de |d['’])?20\d\d",
+    "correction": rf"corrigés?|corrections? (?:du |des |de l['’]|de la ){_WORK}",
+    "project": r"(?:sujets?|énoncés?|consignes?|cahiers? des charges) (?:du|de|des) projets?",
 }
 
 ROUTING_PROMPT = """\
@@ -189,10 +193,10 @@ class Orchestrator(BaseAgent):
 
     @staticmethod
     def _requested_doc_type(query: str, guessed: str | None) -> str | None:
-        """Garde le type deviné par le routeur si la question le nomme vraiment.
+        """Garde le type deviné par le routeur si la question demande vraiment ces documents.
 
-        Le routeur propose souvent « cm » pour une simple question de cours, ce qui cacherait
-        tous les documents classés autrement.
+        Le routeur propose souvent « cm » pour une simple question de cours, ou « exam » pour
+        « un exercice niveau examen », ce qui cacherait tous les documents classés autrement.
         """
         words = DOC_TYPE_WORDS.get(guessed or "")
         return guessed if words and re.search(rf"\b(?:{words})\b", query, re.IGNORECASE) else None
